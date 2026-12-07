@@ -4,521 +4,537 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>案例二：长时间饥饿状态下的代谢适应</title>
+<meta name="description" content="基础医学翻转课堂 · 一名登山者 7 天高海拔徒步、只摄入少量能量时，身体如何调节代谢。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
-html,body{margin:0;height:100%;background:#0B1C1F;overflow:hidden;}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
-#stage>section{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none !important;}
-#stage>section.on{display:flex !important;}
-x-shape{display:block;}
-x-shape[kind="arrow-right"]{clip-path:polygon(0 0,100% 50%,0 100%);}
-#stage>section.in-fade{animation:secFade .6s ease both;}
-#stage>section.in-push{animation:secPush .7s cubic-bezier(.2,.7,.2,1) both;}
-#stage>section.in-pushback{animation:secPushBack .7s cubic-bezier(.2,.7,.2,1) both;}
-@keyframes secFade{from{opacity:0}to{opacity:1}}
-@keyframes secPush{from{transform:translateX(160px);opacity:0}to{transform:none;opacity:1}}
-@keyframes secPushBack{from{transform:translateX(-160px);opacity:0}to{transform:none;opacity:1}}
-#bar{position:fixed;left:0;bottom:0;height:4px;background:#85CED1;transition:width .4s ease;z-index:9}
-#hint{position:fixed;right:16px;bottom:16px;font:13px/1.4 system-ui,sans-serif;color:#5F6B6E;opacity:.7;z-index:9;user-select:none}
-/* ===== deck.css ===== */
-:root{--ink:#12282D;--paper:#F6F4EF;--sand:#EFF9F9;--accent:#225F64;--teal:#2B3F73;--body:#44555A;--soft:#D9F1F2;--line:#B6E3E5;--dline:#2B5A5E;--mute:#5F6B6E;--glow:#85CED1;--sun:#F0C35A;--aqua:#85CED1;--dotp:#3C9AA0;}
-section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC','Microsoft YaHei',Arial,sans-serif;display:flex;flex-direction:column;}
-section.sand{background:var(--sand);}
-section.dark{background:var(--ink);color:var(--paper);}
-h1,h2,h3{font-family:'Noto Serif SC','SimSun',Georgia,serif;margin:0;font-weight:700;}
-h1{font-size:96px;line-height:1.15;}
-h2{font-size:60px;line-height:1.2;margin-bottom:56px;}
-h3{font-size:40px;line-height:1.3;margin-bottom:12px;}
-p{margin:0;font-size:30px;line-height:1.55;color:var(--body);}
-.dark h2,.dark h3{color:var(--paper);}
-.eyebrow{font-size:24px;letter-spacing:4px;color:var(--accent);font-weight:700;margin-bottom:20px;}
-.dark .eyebrow{color:var(--glow);}
-.dark p{color:var(--soft);}
-.small{font-size:24px;line-height:1.55;}
-.lead{font-size:36px;line-height:1.5;color:var(--ink);}
-.dark .lead{color:var(--paper);}
-.em{color:var(--accent);font-weight:700;}
-.dark .em{color:var(--glow);}
-.tl{color:var(--teal);font-weight:700;}
-.row{display:flex;gap:48px;}
-.col{display:flex;flex-direction:column;}
-.grow{flex:1;}
-.label{font-size:24px;letter-spacing:2px;font-weight:700;color:var(--mute);margin-bottom:10px;}
-.kw{font-family:'Noto Serif SC','SimSun',Georgia,serif;font-size:48px;font-weight:700;line-height:1.2;color:var(--accent);margin-bottom:10px;}
-.kw.t{color:var(--teal);}
-.dark .kw{color:var(--glow);}
-.num{font-family:'Noto Serif SC',Georgia,serif;font-size:96px;font-weight:700;line-height:1.1;color:var(--accent);}
-.dark .num{color:var(--paper);}
-.giant{font-family:'Noto Serif SC',Georgia,serif;font-size:240px;font-weight:700;line-height:1;color:var(--accent);}
-.footer{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--mute);}
-.hair{height:2px;background:var(--line);}
-.dark .hair{background:var(--dline);}
-.vrule{width:2px;background:var(--line);align-self:stretch;}
-.dark .vrule{background:var(--dline);}
-.rule-l{border-left:4px solid var(--dotp);padding-left:32px;}
-.dark .rule-l{border-left-color:var(--glow);}
-/* horizontal track */
-.track{display:flex;align-items:flex-start;}
-.node{flex:1;display:flex;flex-direction:column;}
-.rail{display:flex;align-items:center;height:28px;margin-bottom:28px;}
-.dot{width:24px;height:24px;border-radius:12px;background:var(--dotp);flex:none;}
-.dot.t{background:var(--teal);}
-.dot.o{background:var(--paper);border:4px solid var(--dotp);width:16px;height:16px;}
-.dark .dot.o{background:var(--ink);border-color:var(--glow);}
-.line{flex:1;height:3px;background:var(--line);}
-.dark .line{background:var(--dline);}
-.node .body{padding-right:48px;}
-/* vertical track */
-.vtrack{display:flex;flex-direction:column;}
-.vnode{display:flex;gap:36px;}
-.vrail{display:flex;flex-direction:column;align-items:center;width:24px;flex:none;}
-.vrail .dot{margin-top:12px;}
-.vline{flex:1;width:3px;background:var(--line);}
-.dark .vline{background:var(--dline);}
-.vbody{padding-bottom:32px;flex:1;}
-.vnode:last-child .vbody{padding-bottom:0;}
-/* tables: hairlines only */
-table.t{border-collapse:collapse;width:1664px;}
-table.t th{font-size:24px;letter-spacing:2px;color:var(--mute);padding:0 20px 16px 0;text-align:left;font-weight:700;border-bottom:3px solid var(--ink);}
-table.t td{font-size:28px;line-height:1.45;padding:18px 20px 18px 0;color:var(--body);border-bottom:2px solid var(--line);vertical-align:top;}
-table.t td.k{font-family:'Noto Serif SC',Georgia,serif;font-weight:700;color:var(--accent);font-size:30px;}
-table.t.compact td{padding:13px 20px 13px 0;font-size:26px;}
-.statement{font-family:'Noto Serif SC',Georgia,serif;font-size:72px;line-height:1.35;font-weight:700;color:var(--paper);}
-.hub{position:absolute;width:300px;height:300px;border-radius:150px;border:3px solid var(--dotp);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper);}
-@keyframes rise{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
-@keyframes grow{from{opacity:0;transform:translateX(-24px);}to{opacity:1;transform:none;}}
-.r1{animation:rise .5s ease-out both;}
-.r2{animation:rise .5s ease-out .15s both;}
-.r3{animation:rise .5s ease-out .3s both;}
-.r4{animation:rise .5s ease-out .45s both;}
-.r5{animation:rise .5s ease-out .6s both;}
-.r6{animation:rise .5s ease-out .75s both;}
-.vtrack.loose .vbody{padding-bottom:60px;}
-.grid5{display:grid;grid-template-columns:170px 1fr 1fr 1fr 1fr;column-gap:0;}
-.grid5 .cell{padding:20px 36px 20px 0;border-bottom:2px solid var(--line);font-size:28px;line-height:1.45;color:var(--ink);}
-.grid5 .lab{padding:24px 0 20px 0;border-bottom:2px solid var(--line);font-size:24px;letter-spacing:2px;font-weight:700;color:var(--mute);}
-.orow{display:flex;border-bottom:2px solid var(--line);padding:16px 0;align-items:baseline;}
-.orow .o{width:200px;flex:none;font-family:'Noto Serif SC',Georgia,serif;font-size:34px;font-weight:700;color:var(--accent);}
-.orow .c1{width:860px;flex:none;padding-right:40px;font-size:27px;line-height:1.45;color:var(--ink);}
-.orow .c2{flex:1;font-size:27px;line-height:1.45;color:var(--body);}
-.dark .dot{background:var(--sun);}
-.dark .rule-l{border-left-color:var(--aqua);}
+:root{
+  --ink:#12282D;--paper:#F6F4EF;--mist:#EFF9F9;--deep:#122E31;
+  --a700:#225F64;--a600:#2B7C82;--a500:#3C9AA0;--a300:#85CED1;--a200:#B6E3E5;--a100:#D9F1F2;
+  --indigo:#2B3F73;--sun:#F0C35A;--body:#44555A;--mute:#5F6B6E;--line:#D6E6E5;
+  --serif:'Noto Serif SC','Songti SC','SimSun',Georgia,serif;
+  --sans:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.25}
+p{margin:0}
+a{color:var(--a700)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.eyebrow{font-size:14px;letter-spacing:.25em;font-weight:700;color:var(--a700);text-transform:uppercase}
+.dark .eyebrow{color:var(--a300)}
+.muted{color:var(--mute)}
+.em{color:var(--a700);font-weight:700}
+.tag-g{color:var(--indigo);font-weight:700}
+.tag-f{color:var(--a600);font-weight:700}
 
-/* ===== effects ===== */
-.orb{position:absolute;border-radius:50%;background:radial-gradient(circle, rgba(133,206,209,.30) 0%, rgba(133,206,209,0) 70%);animation:orbIn 1.8s ease-out both;}
-.orb.soft{background:radial-gradient(circle, rgba(133,206,209,.22) 0%, rgba(133,206,209,0) 70%);}
-.orb.sun{background:radial-gradient(circle, rgba(240,195,90,.16) 0%, rgba(240,195,90,0) 70%);animation-delay:.3s;}
-@keyframes orbIn{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:none;}}
-.eyebrow{animation:fadeUp .6s ease-out both;}
-h2{animation:slideIn .8s cubic-bezier(.2,.7,.2,1) .1s both;}
-h1{animation:blurIn 1.1s ease-out .2s both;}
-.statement{animation:blurIn 1.1s ease-out .15s both;}
-.giant{animation:zoomIn 1s cubic-bezier(.2,.7,.2,1) .2s both;}
-.lead{animation:fadeUp .8s ease-out .35s both;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
-@keyframes slideIn{from{opacity:0;transform:translateX(-48px);}to{opacity:1;transform:none;}}
-@keyframes blurIn{from{opacity:0;filter:blur(16px);transform:scale(1.04);}to{opacity:1;filter:blur(0);transform:none;}}
-@keyframes zoomIn{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:none;}}
-/* lines draw themselves, dots pop */
-.line{transform-origin:left center;animation:drawX .9s cubic-bezier(.4,0,.2,1) both;}
-.vline{transform-origin:center top;animation:drawY .9s cubic-bezier(.4,0,.2,1) both;}
-.vrule{transform-origin:center top;animation:drawY 1s cubic-bezier(.4,0,.2,1) .3s both;}
-.hair{transform-origin:left center;animation:drawX .8s cubic-bezier(.4,0,.2,1) .4s both;}
-.dot{animation:pop .5s ease-out both;}
-@keyframes drawX{from{transform:scaleX(0);}to{transform:none;}}
-@keyframes drawY{from{transform:scaleY(0);}to{transform:none;}}
-@keyframes pop{0%{transform:scale(0);}65%{transform:scale(1.35);}100%{transform:none;}}
-.node:nth-child(1) .dot{animation-delay:.3s;}.node:nth-child(1) .line{animation-delay:.4s;}
-.node:nth-child(2) .dot{animation-delay:.7s;}.node:nth-child(2) .line{animation-delay:.8s;}
-.node:nth-child(3) .dot{animation-delay:1.1s;}.node:nth-child(3) .line{animation-delay:1.2s;}
-.node:nth-child(4) .dot{animation-delay:1.5s;}.node:nth-child(4) .line{animation-delay:1.6s;}
-.vnode:nth-child(1) .dot{animation-delay:.3s;}.vnode:nth-child(1) .vline{animation-delay:.45s;}
-.vnode:nth-child(2) .dot{animation-delay:.75s;}.vnode:nth-child(2) .vline{animation-delay:.9s;}
-.vnode:nth-child(3) .dot{animation-delay:1.2s;}.vnode:nth-child(3) .vline{animation-delay:1.35s;}
-.vnode:nth-child(4) .dot{animation-delay:1.65s;}
-/* glow accents */
-.hub{box-shadow:0 0 80px rgba(133,206,209,.55);animation:hubIn 1.2s cubic-bezier(.2,.7,.2,1) .2s both;}
-@keyframes hubIn{from{opacity:0;transform:scale(.5);box-shadow:0 0 0 rgba(133,206,209,0);}to{opacity:1;transform:none;box-shadow:0 0 80px rgba(133,206,209,.55);}}
-.flare{color:#F0C35A;animation:flare 1.4s ease-out .9s both;}
-@keyframes flare{from{color:#F6F4EF;}to{color:#F0C35A;}}
-.glow-num{animation:zoomIn .9s cubic-bezier(.2,.7,.2,1) .5s both;}
+/* progress + nav */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--indigo),var(--a300));z-index:50}
+#nav{position:fixed;top:3px;left:0;right:0;z-index:40;background:rgba(246,244,239,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transform:translateY(-110%);transition:transform .35s}
+#nav.show{transform:none}
+#nav .wrap{display:flex;align-items:center;gap:8px;height:52px;overflow-x:auto;scrollbar-width:none}
+#nav .brand{font-family:var(--serif);font-weight:700;margin-right:auto;white-space:nowrap}
+#nav a{font-size:15px;text-decoration:none;color:var(--mute);padding:6px 12px;border-radius:20px;white-space:nowrap;transition:background .25s,color .25s}
+#nav a.on{background:var(--a100);color:var(--a700);font-weight:700}
 
+/* hero */
+.hero{min-height:100vh;background:var(--deep);color:var(--paper);position:relative;overflow:hidden;display:flex;align-items:center}
+.hero .orb{position:absolute;border-radius:50%;pointer-events:none}
+.hero .o1{width:70vw;height:70vw;right:-20vw;top:-25vw;background:radial-gradient(circle,rgba(133,206,209,.32),rgba(133,206,209,0) 68%);animation:drift 14s ease-in-out infinite alternate}
+.hero .o2{width:50vw;height:50vw;left:-15vw;bottom:-25vw;background:radial-gradient(circle,rgba(240,195,90,.16),rgba(240,195,90,0) 68%);animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(-4vw,3vw) scale(1.08)}}
+.hero h1{font-size:clamp(40px,7vw,92px);margin:20px 0 28px;animation:blurIn 1.2s ease-out .1s both}
+.hero .lead{font-size:clamp(18px,2.1vw,24px);color:var(--a100);max-width:720px;animation:rise 1s ease-out .5s both}
+.hero .clockline{display:flex;margin-top:72px;max-width:900px;animation:rise 1s ease-out .9s both}
+.hero .clockline div{flex:1;border-top:2px solid rgba(133,206,209,.35);padding-top:14px;position:relative;font-size:15px;color:var(--a100)}
+.hero .clockline div::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--deep);border:3px solid var(--a300)}
+.hero .clockline div:last-child{color:var(--sun)}
+.hero .clockline div:last-child::before{background:var(--sun);border-color:var(--sun)}
+.cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:14px;color:var(--a300);text-align:center;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+@keyframes blurIn{from{opacity:0;filter:blur(14px)}to{opacity:1;filter:none}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
-/* ===== interactive ===== */
-.ix-tip{color:var(--mute);margin:-36px 0 28px;}
-.ix-range{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:linear-gradient(90deg,#2B3F73,#85CED1);outline:none;margin:24px 0 8px;cursor:pointer;}
-.ix-range::-webkit-slider-thumb{-webkit-appearance:none;width:48px;height:48px;border-radius:50%;background:#F6F4EF;border:6px solid #225F64;box-shadow:0 4px 18px rgba(18,40,45,.25);cursor:grab;}
-.ix-range::-moz-range-thumb{width:40px;height:40px;border-radius:50%;background:#F6F4EF;border:6px solid #225F64;cursor:grab;}
-.ph-stops{display:flex;justify-content:space-between;margin-top:12px;}
-.ph-stop{font:inherit;font-size:24px;color:var(--mute);background:none;border:0;padding:8px 0;cursor:pointer;}
-.ph-stop.on{color:var(--accent);font-weight:700;}
-.ph-facts{display:grid;grid-template-columns:170px 1fr;row-gap:18px;margin-top:28px;align-items:baseline;}
-.ph-facts .label{margin:0;}
-.ph-v{font-size:30px;color:var(--ink);}
-.meter p{font-size:26px;color:var(--ink);margin-bottom:10px;}
-.mtrack{height:22px;border-radius:11px;background:rgba(133,206,209,.25);overflow:hidden;}
-.fill{height:100%;width:0;border-radius:11px;background:#2B3F73;transition:width .7s cubic-bezier(.2,.7,.2,1);}
-.fill.f2{background:#3C9AA0;}
-.fill.f3{background:#225F64;}
-.flash{animation:phFlash .5s ease;}
-@keyframes phFlash{from{opacity:.2;transform:translateY(10px);}to{opacity:1;transform:none;}}
-.ix-row{cursor:pointer;transition:background .25s;}
-.ix-row:hover,.ix-row.open{background:rgba(133,206,209,.18);}
-.chev{display:inline-block;margin-left:12px;font-size:24px;color:var(--mute);transition:transform .3s;}
-.ix-row.open .chev{transform:rotate(45deg);}
-.odet{max-height:0;overflow:hidden;flex-shrink:0;transition:max-height .45s ease;}
-.odet p{font-size:25px;line-height:1.55;color:var(--body);padding:12px 0 16px 200px;}
-.odet.open{max-height:200px;}
-.role{cursor:pointer;transition:filter .3s;}
-.role:hover .kw{text-decoration:underline;text-underline-offset:8px;}
-#b-ketone-roles.focus .role:not(.on){filter:opacity(.3);}
-#b-ketone-roles path{transition:stroke .3s, stroke-width .3s, opacity .3s;}
-#b-ketone-roles.focus path{opacity:.25;}
-#b-ketone-roles.focus path.on{opacity:1;stroke:#225F64;stroke-width:6;}
-a.jump{color:inherit;text-decoration:none;border-bottom:3px solid transparent;transition:border-color .25s;}
-a.jump:hover{border-bottom-color:var(--accent);}
-a.jump .arr{display:inline-block;transition:transform .25s;}
-a.jump:hover .arr{transform:translateX(8px);}
-#nav{position:fixed;left:16px;bottom:12px;display:flex;align-items:center;gap:6px;z-index:9;font:14px/1 system-ui,sans-serif;}
-#nav button{font:inherit;font-size:18px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(18,40,45,.72);color:#F6F4EF;cursor:pointer;}
-#nav button:hover{background:#225F64;}
-#nav span{color:#F6F4EF;background:rgba(18,40,45,.72);border-radius:18px;padding:11px 12px;min-width:52px;text-align:center;}
-#ov{position:fixed;inset:0;background:rgba(11,28,31,.97);z-index:20;display:none;overflow:auto;padding:48px;box-sizing:border-box;}
-#ov.on{display:block;}
-#ov h3{color:#F6F4EF;font:700 22px/1.4 system-ui,sans-serif;margin:0 0 20px;}
-#ov ol{columns:2;column-gap:48px;margin:0;padding-left:28px;color:#85CED1;font:18px/1.4 system-ui,sans-serif;}
-#ov li{margin-bottom:12px;break-inside:avoid;}
-#ov a{color:#F6F4EF;text-decoration:none;}
-#ov a:hover{color:#85CED1;}
-#ov li.cur a{color:#F0C35A;font-weight:700;}
+/* generic sections */
+section.block{padding:120px 0}
+section.mist{background:var(--mist)}
+.h2{font-size:clamp(30px,4vw,48px);margin:14px 0 20px}
+.intro{font-size:20px;max-width:760px;color:var(--body)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
 
+/* background chapter */
+.bg-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;margin-top:56px;align-items:start}
+.giant{font-family:var(--serif);font-size:clamp(120px,16vw,220px);line-height:1;color:var(--a700);font-weight:700}
+.giant small{font-size:.32em}
+.pressures{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin-top:28px}
+.pressures b{display:block;font-family:var(--serif);font-size:24px}
+.pressures b.g{color:var(--indigo)} .pressures b.f{color:var(--a600)}
+.qs{border-left:3px solid var(--a200);padding-left:28px;display:flex;flex-direction:column;gap:30px}
+.qs a{display:block;text-decoration:none;color:inherit}
+.qs a strong{font-family:var(--serif);font-size:28px;color:var(--a700);display:inline-flex;gap:10px;align-items:center}
+.qs a strong i{font-style:normal;transition:transform .25s}
+.qs a:hover strong i{transform:translateX(8px)}
+.principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:88px;position:relative}
+.principles::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:linear-gradient(90deg,var(--indigo),var(--a300))}
+.principles div{position:relative;padding:44px 28px 0 0}
+.principles div::before{content:"";position:absolute;top:0;left:0;width:24px;height:24px;border-radius:50%;background:var(--a500);box-shadow:0 0 0 6px var(--paper)}
+.principles div:nth-child(even)::before{background:var(--indigo)}
+.principles .n{font-family:var(--serif);font-size:44px;color:var(--a700);font-weight:700;line-height:1}
+.principles h3{font-size:26px;margin:8px 0 8px}
+.principles p{font-size:16px;color:var(--body)}
+
+/* scrolly */
+.scrolly{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;position:relative}
+.panel{position:sticky;top:84px;height:calc(100vh - 110px);display:flex;align-items:center}
+.clock{width:100%;background:var(--deep);color:var(--paper);border-radius:24px;padding:36px 36px 32px;box-shadow:0 24px 60px rgba(18,46,49,.22);position:relative;overflow:hidden}
+.clock::after{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(133,206,209,.25),rgba(133,206,209,0) 68%);pointer-events:none}
+.clock .t{font-family:var(--serif);font-size:54px;line-height:1.05;font-weight:700;color:var(--paper)}
+.clock .ph{font-size:16px;color:var(--a300);margin:8px 0 18px;letter-spacing:.05em}
+.dial{height:6px;border-radius:3px;background:rgba(133,206,209,.18);position:relative;margin:6px 0 30px}
+.dial i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--indigo),var(--a300));transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.dial b{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--sun);box-shadow:0 0 14px rgba(240,195,90,.7);transition:left .8s cubic-bezier(.2,.7,.2,1)}
+.m{margin-bottom:14px}
+.m label{display:flex;justify-content:space-between;font-size:14px;color:var(--a100)}
+.m .bar{height:10px;border-radius:5px;background:rgba(133,206,209,.16);overflow:hidden;margin-top:6px}
+.m .bar i{display:block;height:100%;width:0;border-radius:5px;background:var(--a300);transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.m.g .bar i{background:#7D8FC4} .m.k .bar i{background:var(--sun)}
+.brain{margin-top:22px;padding-top:18px;border-top:1px solid rgba(133,206,209,.2)}
+.brain label{font-size:14px;color:var(--a100)}
+.split{display:flex;height:26px;border-radius:13px;overflow:hidden;margin-top:8px;font-size:12px;font-weight:700}
+.split span{display:flex;align-items:center;justify-content:center;transition:flex-grow .8s cubic-bezier(.2,.7,.2,1);white-space:nowrap;overflow:hidden}
+.split .sg{background:#7D8FC4;color:var(--deep)} .split .sk{background:var(--sun);color:var(--deep)}
+.clock .note{font-size:12px;color:#8FB3B6;margin-top:14px}
+
+.steps{padding:4vh 0 20vh}
+.chap{padding-top:12vh}
+.chap:first-child{padding-top:4vh}
+.chap .h2{margin-bottom:12px}
+.step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s}
+.step.on{opacity:1}
+.step .when{font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--a600)}
+.step h3{font-size:32px;margin:10px 0 16px}
+.step p+p{margin-top:12px}
+.step .body{color:var(--body)}
+details{margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+details summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:700;color:var(--a700);display:flex;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"＋";transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details .in{padding:0 0 16px;color:var(--body);font-size:16px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.chain span{background:var(--mist);border-radius:20px;padding:4px 14px;font-size:15px;color:var(--ink)}
+.chain em{font-style:normal;color:var(--a500)}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:20px}
+.subs div{padding:0 18px;border-left:2px solid var(--a200)}
+.subs div:first-child{padding-left:0;border-left:0}
+.subs b{font-family:var(--serif);font-size:24px;color:var(--a600);display:block}
+.subs span{font-size:15px;color:var(--body)}
+.callout{background:var(--deep);color:var(--paper);border-radius:20px;padding:36px}
+.callout h3{color:var(--paper)}
+.callout .big{font-family:var(--serif);font-size:clamp(28px,3vw,40px);line-height:1.35;font-weight:700}
+.callout .big b{color:var(--sun)}
+.callout p{color:var(--a100)}
+.kseq{display:flex;flex-direction:column;gap:0;margin-top:16px}
+.kseq div{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);opacity:.35;transition:opacity .4s}
+.kseq div.lit{opacity:1}
+.kseq i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--a100);color:var(--a700);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;transition:background .4s,color .4s}
+.kseq div.lit i{background:var(--a700);color:var(--paper)}
+.kseq b{color:var(--ink)}
+.kseq span{display:block;font-size:15px;color:var(--body)}
+.ladder{display:flex;align-items:flex-end;gap:36px;margin-top:22px}
+.ladder div{display:flex;flex-direction:column}
+.ladder b{font-family:var(--serif);color:var(--a700);line-height:1}
+.ladder span{font-size:14px;color:var(--mute);margin-top:6px}
+.cite{font-size:13px;color:var(--mute);margin-top:14px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;margin-top:20px}
+.roles button{all:unset;cursor:pointer;display:block;padding:14px 0;border-bottom:1px solid var(--line);transition:opacity .3s}
+.roles button b{font-family:var(--serif);font-size:20px;color:var(--a700)}
+.roles button.risk b{color:var(--mute)}
+.roles button .d{display:block;font-size:15px;color:var(--body);max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s}
+.roles button[aria-expanded="true"] .d{max-height:120px;margin-top:6px}
+.roles button:focus-visible{outline:2px solid var(--a500);outline-offset:4px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.vs div{border-top:3px solid var(--a300);padding-top:14px}
+.vs b{font-family:var(--serif);font-size:42px;color:var(--a700);line-height:1.1;display:block}
+.vs b s{color:var(--mute);font-size:.6em;text-decoration:none;margin-right:6px}
+
+/* chapter c */
+.organs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px}
+.organ{all:unset;cursor:pointer;display:block;background:var(--paper);border-radius:18px;padding:26px 26px 22px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(18,46,49,.05);transition:transform .3s,box-shadow .3s}
+.organ:hover{transform:translateY(-4px);box-shadow:0 1px 0 var(--line),0 16px 36px rgba(18,46,49,.1)}
+.organ:focus-visible{outline:2px solid var(--a500)}
+.organ h3{font-size:28px;color:var(--a700);display:flex;justify-content:space-between;align-items:center}
+.organ h3::after{content:"＋";font-family:var(--sans);font-size:20px;color:var(--mute);transition:transform .3s}
+.organ[aria-expanded="true"] h3::after{transform:rotate(45deg)}
+.organ .chg{margin-top:10px;font-size:16px;color:var(--ink)}
+.organ .why{margin-top:10px;font-size:15px;color:var(--a600);font-weight:500}
+.organ .more{max-height:0;overflow:hidden;transition:max-height .45s ease,margin .45s;font-size:15px;color:var(--body)}
+.organ[aria-expanded="true"] .more{max-height:240px;margin-top:12px}
+.strategy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:88px;position:relative}
+.strategy::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:linear-gradient(90deg,var(--indigo),var(--a300))}
+.strategy div{position:relative;padding:44px 24px 0 0}
+.strategy div::before{content:"";position:absolute;top:0;left:0;width:24px;height:24px;border-radius:50%;background:var(--a500);box-shadow:0 0 0 6px var(--mist)}
+.strategy h3{font-size:26px;color:var(--a700);margin-bottom:6px}
+.strategy p{font-size:16px;color:var(--body)}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:56px}
+.ledger div{padding:0 40px}
+.ledger div:first-child{padding-left:0;border-right:2px solid var(--line)}
+.ledger p{font-size:20px}
+
+/* takeaways */
+.tips{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;margin-top:48px}
+.tip{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:24px 0;border-bottom:1px solid var(--line)}
+.tip .n{font-family:var(--serif);font-size:36px;color:var(--a700);font-weight:700;line-height:1.1}
+.tip h3{font-size:22px;margin-bottom:6px}
+.tip p{font-size:16px;color:var(--body)}
+.alert{background:var(--deep);color:var(--paper);border-radius:20px;padding:34px}
+.alert h3{font-size:30px;color:var(--sun);margin:8px 0 14px}
+.alert p{color:var(--a100);font-size:16px}
+.alert .do{margin-top:18px;border-left:3px solid var(--sun);padding-left:16px;color:var(--paper);font-weight:700}
+
+/* summary */
+.summary{background:var(--deep);color:var(--paper);position:relative;overflow:hidden}
+.summary::before{content:"";position:absolute;width:60vw;height:60vw;right:-20vw;top:-20vw;border-radius:50%;background:radial-gradient(circle,rgba(133,206,209,.22),rgba(133,206,209,0) 68%)}
+.summary .h2{color:var(--paper)}
+.sumline{position:relative;margin-top:40px;border-left:2px solid rgba(133,206,209,.35);padding-left:36px;display:flex;flex-direction:column;gap:34px}
+.sumline div{position:relative}
+.sumline div::before{content:"";position:absolute;left:-46px;top:12px;width:16px;height:16px;border-radius:50%;background:var(--deep);border:3px solid var(--a300)}
+.sumline div:last-child::before{background:var(--sun);border-color:var(--sun)}
+.sumline b{font-family:var(--serif);font-size:26px;color:var(--a300)}
+.sumline p{font-size:19px;color:var(--paper)}
+.discuss{margin-top:56px;border-left:3px solid var(--sun);padding-left:20px;color:var(--a100);position:relative}
+footer{background:var(--deep);color:#8FB3B6;font-size:14px;padding:0 0 56px}
+footer .wrap{border-top:1px solid rgba(133,206,209,.2);padding-top:28px}
+footer ol{padding-left:20px;margin:10px 0 0}
+footer a{color:var(--a300)}
+
+/* responsive */
+@media (max-width:900px){
+  body{font-size:17px}
+  .wrap{padding:0 20px}
+  section.block{padding:80px 0}
+  .bg-grid,.tips{grid-template-columns:1fr;gap:40px}
+  .principles,.strategy{grid-template-columns:1fr 1fr;row-gap:40px}
+  .principles::before,.strategy::before{display:none}
+  .organs{grid-template-columns:1fr}
+  .ledger{grid-template-columns:1fr;gap:28px}
+  .ledger div{padding:0}.ledger div:first-child{border-right:0}
+  .scrolly{display:block}
+  .panel{top:55px;height:auto;z-index:20;padding:8px 0;background:var(--paper)}
+  .clock{padding:14px 16px;border-radius:16px}
+  .clock .t{font-size:26px}.clock .ph{margin:2px 0 8px;font-size:13px}
+  .dial{margin:4px 0 10px}
+  .meters{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:12px}
+  .brain label{display:none}
+  .clock .eyebrow{display:none}
+  .m{margin-bottom:6px}.m label{font-size:12px}.m .bar{height:6px;margin-top:3px}
+  .brain{margin-top:8px;padding-top:8px}.split{height:18px;font-size:11px}
+  .clock .note{display:none}
+  .step{min-height:70vh}
+  .subs,.roles,.vs{grid-template-columns:1fr;row-gap:14px}
+  .subs div{padding:0 0 0 14px;border-left:2px solid var(--a200)}.subs div:first-child{padding-left:14px;border-left:2px solid var(--a200)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.step{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div id="stage">
-<section data-transition="fade" id="cover" class="dark" style="padding-bottom:180px;">
-<div class="orb" style="left:920px;top:0px;width:1000px;height:1000px;"></div><div class="orb sun" style="left:0px;top:480px;width:600px;height:600px;"></div>
-<p class="eyebrow" style="margin-top:40px;">基础医学翻转课堂 · 物质代谢的调节与整合</p>
+<div id="prog"></div>
+<nav id="nav" aria-label="章节导航"><div class="wrap">
+<span class="brand">案例二 · 饥饿代谢</span>
+<a href="#bg" data-s="bg">背景</a><a href="#qa" data-s="qa">a · 0–24 h</a><a href="#qb" data-s="qb">b · 48 h 后</a><a href="#qc" data-s="qc">c · 长期饥饿</a><a href="#tips" data-s="tips">启示</a><a href="#sum" data-s="sum">总结</a>
+</div></nav>
+
+<header class="hero dark">
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap" style="position:relative">
+<p class="eyebrow">基础医学翻转课堂 · 物质代谢的调节与整合</p>
 <h1>案例二<br>长时间饥饿状态下的代谢适应</h1>
-<p class="lead" style="margin-top:40px;">一名登山者，7 天高海拔徒步，仅摄入极少的食物——<br>身体如何“节约使用、切换燃料”？</p>
-<div class="grow"></div>
-<div class="track"><div class="node "><div class="rail"><div class="dot o"></div><div class="line"></div></div><div class="body"><p class="small">0 h · 最后一餐结束</p></div></div><div class="node "><div class="rail"><div class="dot o"></div><div class="line"></div></div><div class="body"><p class="small">24 h · 肝糖原耗尽</p></div></div><div class="node "><div class="rail"><div class="dot o"></div><div class="line"></div></div><div class="body"><p class="small">48 h · 转向脂肪</p></div></div><div class="node "><div class="rail"><div class="dot "></div></div><div class="body"><p class="small" style="color:#85CED1;">7 天 · 酮体为脑供能</p></div></div></div>
-<p class="footer" style="bottom:69px;left:50%;transform:translateX(-50%)">汇报人：[姓名] · [班级/小组] · [日期]</p>
+<p class="lead">一名登山者在高海拔连续徒步 7 天，仅摄入极少的食物。<br>身体如何“节约使用、切换燃料”？向下滚动，跟着时间走一遍。</p>
+<div class="clockline"><div>0 h · 最后一餐结束</div><div>24 h · 肝糖原耗尽</div><div>48 h · 转向脂肪</div><div>7 天 · 酮体为脑供能</div></div>
+</div>
+<div class="cue">向下滚动<br>↓</div>
+</header>
 
-</section>
-<section data-transition="fade" id="case">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+<!-- ========== 背景 ========== -->
+<section class="block" id="bg">
+<div class="wrap">
 <p class="eyebrow">案例背景</p>
-<h2>一次能量“入不敷出”的高原徒步</h2>
-<div class="row grow" style="gap:80px;">
-<div class="col" style="width:560px;">
-<p class="giant">7<span style="font-size:80px;"> 天</span></p>
-<p class="lead" style="margin-top:24px;">高海拔连续徒步，<br>只摄入少量能量。</p>
-<p style="margin-top:40px;">四重压力叠加，能量缺口远大于静息饥饿：</p>
-<p style="margin-top:12px;"><span class="em">饥饿</span> 摄入极少　<span class="em">运动</span> 负重攀登<br><span class="tl">低氧</span> 更依赖葡萄糖　<span class="tl">寒冷</span> 产热耗能</p>
-</div>
-<div class="vrule"></div>
-<div class="col grow" style="justify-content:center;">
-<p class="label">今天要回答的三个问题（点击直接跳转）</p>
-<div class="vtrack"><div class="vnode r1"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw"><a class="jump" href="#" data-go="a-sources">a · 0–24 小时 <span class="arr">→</span></a></p><p>依靠哪些途径维持血糖？关键调节激素是什么？</p></div></div><div class="vnode r2"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw"><a class="jump" href="#" data-go="b-switch">b · 超过 48 小时 <span class="arr">→</span></a></p><p>怎样从糖代谢为主转向脂代谢为主？酮体发挥什么作用？</p></div></div><div class="vnode r3"><div class="vrail"><div class="dot "></div></div><div class="vbody"><p class="kw"><a class="jump" href="#" data-go="c-organs">c · 长期饥饿 <span class="arr">→</span></a></p><p>肌肉、大脑等器官会怎样改变？对生存有何意义？</p></div></div></div>
+<h2 class="h2">一次能量“入不敷出”的高原徒步</h2>
+<div class="bg-grid">
+<div class="reveal">
+<div class="giant">7<small> 天</small></div>
+<p style="font-size:20px;margin-top:12px">高海拔连续徒步，只摄入少量能量。四重压力叠加，能量缺口远大于静息饥饿：</p>
+<div class="pressures">
+<div><b class="f">饥饿</b><span class="muted">摄入极少</span></div>
+<div><b class="f">运动</b><span class="muted">负重攀登，耗能高</span></div>
+<div><b class="g">低氧</b><span class="muted">更依赖葡萄糖供能</span></div>
+<div><b class="g">寒冷</b><span class="muted">产热增加耗能</span></div>
 </div>
 </div>
+<div class="reveal">
+<p class="muted" style="font-size:15px;margin-bottom:20px">今天要回答的三个问题 · 点击直接跳转</p>
+<div class="qs">
+<a href="#qa"><strong>a · 0–24 小时 <i>→</i></strong><br>依靠哪些途径维持血糖？关键调节激素是什么？</a>
+<a href="#qb"><strong>b · 超过 48 小时 <i>→</i></strong><br>怎样从糖代谢为主转向脂代谢为主？酮体发挥什么作用？</a>
+<a href="#qc"><strong>c · 长期饥饿 <i>→</i></strong><br>肌肉、大脑等器官会怎样改变？对生存有何意义？</a>
+</div>
+</div>
+</div>
+<div class="principles reveal">
+<div><p class="n">01</p><h3>保障血糖</h3><p>先保证脑和红细胞这些依赖葡萄糖的组织</p></div>
+<div><p class="n" style="color:var(--indigo)">02</p><h3>动用脂肪</h3><p>动用储量最大的燃料：约 15 kg 脂肪，储能超过 13 万 kcal</p></div>
+<div><p class="n">03</p><h3>节约蛋白</h3><p>蛋白质都是功能分子，没有专门的“储存蛋白”</p></div>
+<div><p class="n" style="color:var(--indigo)">04</p><h3>降低能耗</h3><p>T3、瘦素和交感活性下降，基础代谢率降低</p></div>
+</div>
+<p class="intro reveal" style="margin-top:56px">对这位登山者，运动会加快糖原耗竭——下面每个阶段都会<span class="em">出现得更早、更快</span>，蛋白质分解的风险也更高。</p>
+</div>
+</section>
 
-</section>
-<section data-transition="fade" id="principles" class="sand">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<p class="eyebrow">总体规律</p>
-<h2>饥饿时，机体按四个优先原则调度能量</h2>
-<div class="track"><div class="node r1"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="num">01</p><p class="kw">保障血糖</p><p>先保证脑和红细胞这些依赖葡萄糖的组织</p></div></div><div class="node r2"><div class="rail"><div class="dot t"></div><div class="line"></div></div><div class="body"><p class="num" style="color:var(--teal);">02</p><p class="kw t">动用脂肪</p><p>动用储量最大的燃料：约 15 kg 脂肪，储能超过 13 万 kcal</p></div></div><div class="node r3"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="num">03</p><p class="kw">节约蛋白</p><p>蛋白质都是功能分子，没有专门的“储存蛋白”</p></div></div><div class="node r4"><div class="rail"><div class="dot t"></div><div class="line"></div><x-shape kind="arrow-right" style="width:28px;height:24px;background:var(--line);flex:none;"></x-shape></div><div class="body"><p class="num" style="color:var(--teal);">04</p><p class="kw t">降低能耗</p><p>T3、瘦素和交感活性下降，基础代谢率降低</p></div></div></div>
-<div class="grow"></div>
-<p class="lead rule-l r5">对这位登山者，运动会加快糖原耗竭——下面每个阶段都会<span class="em">出现得更早、更快</span>，蛋白质分解的风险也更高。</p>
+<!-- ========== Scrolly: a + b ========== -->
+<section class="mist" id="journey">
+<div class="wrap scrolly">
+<aside class="panel" aria-label="饥饿时钟">
+<div class="clock" id="clock" aria-live="polite">
+<p class="eyebrow">饥饿时钟</p>
+<p class="t" id="c-t">0 h</p>
+<p class="ph" id="c-ph">吸收后期</p>
+<div class="dial"><i id="c-dial"></i><b id="c-dot"></b></div>
+<div class="meters">
+<div class="m g"><label>肝糖原储备</label><div class="bar"><i data-k="0"></i></div></div>
+<div class="m g"><label>糖异生强度</label><div class="bar"><i data-k="1"></i></div></div>
+<div class="m"><label>脂肪动员</label><div class="bar"><i data-k="2"></i></div></div>
+<div class="m k"><label>血酮水平</label><div class="bar"><i data-k="3"></i></div></div>
+<div class="m"><label>肌肉蛋白分解</label><div class="bar"><i data-k="4"></i></div></div>
+</div>
+<div class="brain"><label>大脑的燃料</label>
+<div class="split"><span class="sg" id="c-sg" style="flex-grow:100">葡萄糖</span><span class="sk" id="c-sk" style="flex-grow:0">酮体</span></div></div>
+<p class="note">条形为相对高低趋势示意，不是实测数值。</p>
+</div>
+</aside>
 
-</section>
-<section data-transition="push" id="timeline">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<p class="eyebrow">时间线</p>
-<h2>饥饿不同阶段：燃料来源一路变化</h2>
-<div class="grid5"><div></div><div><div class="rail" style="margin-bottom:20px;"><div class="dot t"></div><div class="line"></div></div></div><div><div class="rail" style="margin-bottom:20px;"><div class="dot t"></div><div class="line"></div></div></div><div><div class="rail" style="margin-bottom:20px;"><div class="dot "></div><div class="line"></div></div></div><div><div class="rail" style="margin-bottom:20px;"><div class="dot "></div><div class="line"></div><x-shape kind="arrow-right" style="width:28px;height:24px;background:var(--line);flex:none;"></x-shape></div></div><div></div><div style="padding-bottom:16px;"><p class="kw t" style="font-size:40px;margin:0;">吸收后期</p><p class="small" style="color:var(--mute);">餐后 4–12 h</p></div><div style="padding-bottom:16px;"><p class="kw t" style="font-size:40px;margin:0;">饥饿早期</p><p class="small" style="color:var(--mute);">12–48 h</p></div><div style="padding-bottom:16px;"><p class="kw" style="font-size:40px;margin:0;">饥饿中期</p><p class="small" style="color:var(--mute);">2–7 天</p></div><div style="padding-bottom:16px;"><p class="kw" style="font-size:40px;margin:0;">长期饥饿</p><p class="small" style="color:var(--mute);">1 周以上</p></div><p class="lab">血糖来源</p><p class="cell">肝糖原分解为主，糖异生开始</p><p class="cell">肝糖原耗竭，糖异生成为主体</p><p class="cell">肝糖异生为主，肾糖异生增加</p><p class="cell">肝、肾糖异生，氨基酸比例↓</p><p class="lab">脑的燃料</p><p class="cell">葡萄糖</p><p class="cell">葡萄糖</p><p class="cell">葡萄糖＋酮体</p><p class="cell">酮体为主（约 2/3）</p><p class="lab">激素特点</p><p class="cell">胰岛素↓，胰高血糖素↑</p><p class="cell">胰高血糖素/胰岛素↑，皮质醇↑</p><p class="cell">酮体明显升高，T3↓</p><p class="cell">瘦素↓，基础代谢率↓</p></div>
-<div class="grow"></div>
-<p class="small"><span class="tl">● 糖代谢为主</span>　→　<span class="em">● 脂代谢为主</span>　　静息状态下的大致规律，运动者会提前；本案例的 7 天正处在“饥饿中期”末端。</p>
-
-</section>
-<section data-transition="fade" id="explore" class="sand">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<p class="eyebrow">互动 · 拖动时间轴</p>
-<h2>饥饿进行到哪一步，身体就切换到哪种模式</h2>
-<div class="row grow" style="gap:96px;">
-<div class="col" style="width:820px;">
-<input id="ph-range" class="ix-range" type="range" min="0" max="3" step="1" value="0" aria-label="饥饿阶段">
-<div class="ph-stops">
-<button class="ph-stop" data-i="0">餐后 4–12 h</button><button class="ph-stop" data-i="1">12–48 h</button><button class="ph-stop" data-i="2">2–7 天</button><button class="ph-stop" data-i="3">1 周以上</button>
-</div>
-<p class="kw" id="ph-name" style="font-size:64px;margin-top:48px;">吸收后期</p>
-<div class="ph-facts">
-<p class="label">血糖来源</p><p id="ph-src" class="ph-v"></p>
-<p class="label">脑的燃料</p><p id="ph-brain" class="ph-v"></p>
-<p class="label">激素特点</p><p id="ph-horm" class="ph-v"></p>
-</div>
-</div>
-<div class="col grow" style="gap:30px;padding-top:8px;">
-<p class="label">相对水平（示意）</p>
-<div class="meter"><p>肝糖原储备</p><div class="mtrack"><div class="fill" data-k="0"></div></div></div>
-<div class="meter"><p>糖异生强度</p><div class="mtrack"><div class="fill" data-k="1"></div></div></div>
-<div class="meter"><p>脂肪动员</p><div class="mtrack"><div class="fill f2" data-k="2"></div></div></div>
-<div class="meter"><p>血酮水平</p><div class="mtrack"><div class="fill f2" data-k="3"></div></div></div>
-<div class="meter"><p>肌肉蛋白分解</p><div class="mtrack"><div class="fill f3" data-k="4"></div></div></div>
-<p class="small" style="color:var(--mute);margin-top:8px;">条形只表示各阶段的相对高低趋势，不是实测数值。</p>
-</div>
-</div>
-</section>
-<section data-transition="fade" id="a-sources">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+<div class="steps">
+<!-- chapter a -->
+<div class="chap" id="qa">
 <p class="eyebrow">问题 a · 饥饿初期 0–24 小时</p>
-<h2>血糖依靠两条途径接力维持</h2>
-<div class="track"><div class="node r1"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="label">0 h 开始 · 第一棒</p><p class="kw">肝糖原分解</p><p>肝糖原约 70–100 g，由肝特有的<b>葡萄糖-6-磷酸酶</b>释放葡萄糖进入血液；运动者十几小时内就可能耗竭</p></div></div><div class="node r2"><div class="rail"><div class="dot t"></div><div class="line"></div><x-shape kind="arrow-right" style="width:28px;height:24px;background:var(--line);flex:none;"></x-shape></div><div class="body"><p class="label">4–6 h 开始 · 第二棒</p><p class="kw t">糖异生</p><p>逐渐成为主体。关键酶：丙酮酸羧化酶、PEPCK、果糖-1,6-二磷酸酶、葡萄糖-6-磷酸酶</p></div></div></div>
-<div class="row" style="margin-top:56px;gap:0;align-items:stretch;">
-<div class="col" style="width:300px;"><p class="label">糖异生的原料</p><p class="small">三条支流<br>汇入肝脏</p></div>
-<div class="vrule"></div>
-<div class="col grow r3" style="padding:0 40px;"><p class="kw t" style="font-size:40px;">乳酸</p><p style="font-size:26px;">乳酸循环（Cori 循环）<br>来自红细胞、运动肌</p></div>
-<div class="vrule"></div>
-<div class="col grow r4" style="padding:0 40px;"><p class="kw t" style="font-size:40px;">丙氨酸</p><p style="font-size:26px;">葡萄糖-丙氨酸循环<br>来自肌肉蛋白分解</p></div>
-<div class="vrule"></div>
-<div class="col grow r5" style="padding:0 40px;"><p class="kw t" style="font-size:40px;">甘油</p><p style="font-size:26px;">来自脂肪组织<br>甘油三酯水解</p></div>
+<h2 class="h2">血糖依靠两条途径接力维持</h2>
 </div>
-<p class="small" style="margin-top:44px;color:var(--mute);">肌糖原（300–400 g）缺乏葡萄糖-6-磷酸酶，不能直接补充血糖，只能经乳酸、丙氨酸间接帮忙。</p>
 
-</section>
-<section data-transition="fade" id="a-glycolysis" class="dark" style="justify-content:center;">
-<div class="orb" style="left:0px;top:0px;width:900px;height:900px;"></div><div class="orb sun" style="left:1320px;top:480px;width:600px;height:600px;"></div>
+<div class="step" data-s="0">
+<p class="when">0 h 开始 · 第一棒</p>
+<h3>肝糖原分解</h3>
+<p class="body">肝糖原约 70–100 g。糖原磷酸化酶分解糖原，再由肝脏特有的<b>葡萄糖-6-磷酸酶</b>释放葡萄糖进入血液。静息状态下大约可维持 12–24 小时，运动者十几小时内就可能耗竭。</p>
+<details><summary>为什么肌糖原帮不上直接的忙？</summary><div class="in">肌糖原约 300–400 g，储量更大，但肌肉缺乏葡萄糖-6-磷酸酶，不能直接补充血糖，只能供肌肉自身使用；分解产生的乳酸、丙氨酸回到肝脏，作为糖异生原料间接帮忙。</div></details>
+</div>
+
+<div class="step" data-s="1">
+<p class="when">4–6 h 开始 · 第二棒</p>
+<h3>糖异生逐渐成为主体</h3>
+<p class="body">关键酶绕过糖酵解的三个不可逆步骤：丙酮酸羧化酶、PEPCK、果糖-1,6-二磷酸酶、葡萄糖-6-磷酸酶。原料来自三条支流：</p>
+<div class="subs">
+<div><b>乳酸</b><span>乳酸循环（Cori 循环），来自红细胞、运动肌</span></div>
+<div><b>丙氨酸</b><span>葡萄糖-丙氨酸循环，来自肌肉蛋白分解</span></div>
+<div><b>甘油</b><span>来自脂肪组织甘油三酯水解</span></div>
+</div>
+</div>
+
+<div class="step" data-s="1">
+<div class="callout">
 <p class="eyebrow">一个需要纠正的说法</p>
-<p class="statement">糖酵解<span class="flare">不能</span>升高血糖——<br>它是消耗葡萄糖的途径。</p>
-<div class="row" style="margin-top:72px;gap:0;align-items:stretch;">
-<div class="col grow" style="padding-right:56px;"><p class="kw">肝脏：糖酵解受到抑制</p><p>胰高血糖素促使果糖-2,6-二磷酸下降、丙酮酸激酶失活，避免与糖异生“空转”，促使肝脏专心输出葡萄糖。</p></div>
-<div class="vrule"></div>
-<div class="col grow" style="padding-left:56px;"><p class="kw">外周：糖酵解在“回收”</p><p>红细胞和运动肌依靠糖酵解获能，产生的乳酸回到肝脏重新合成葡萄糖，碳骨架不丢失。</p></div>
+<p class="big" style="margin:12px 0 18px">糖酵解<b>不能</b>升高血糖——它是消耗葡萄糖的途径。</p>
+<p><b style="color:var(--a300)">肝脏：糖酵解受到抑制。</b>胰高血糖素促使果糖-2,6-二磷酸下降、丙酮酸激酶失活，避免与糖异生“空转”。</p>
+<p style="margin-top:10px"><b style="color:var(--a300)">外周：糖酵解在“回收”。</b>红细胞和运动肌依靠糖酵解获能，产生的乳酸回到肝脏重新合成葡萄糖。</p>
+</div>
 </div>
 
-</section>
-<section data-transition="push" id="a-hormones">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<p class="eyebrow">问题 a · 关键调节激素</p>
-<h2>核心信号：胰高血糖素/胰岛素比值升高</h2>
-<div class="row" style="gap:0;align-items:stretch;">
-<div class="col grow r1" style="padding-right:40px;"><p class="kw">胰高血糖素↑<br>胰岛素↓</p><p style="font-size:29px;">最核心：糖原分解↑、糖异生↑，外周少摄取葡萄糖</p></div>
-<div class="vrule"></div>
-<div class="col grow r2" style="padding:0 40px;"><p class="kw t">肾上腺素↑</p><p style="font-size:29px;">运动、寒冷、低氧强烈激活；分解糖原，动员脂肪</p></div>
-<div class="vrule"></div>
-<div class="col grow r3" style="padding:0 40px;"><p class="kw t">皮质醇↑</p><p style="font-size:29px;">诱导 PEPCK，分解肌蛋白提供原料；“允许作用”</p></div>
-<div class="vrule"></div>
-<div class="col grow r4" style="padding-left:40px;"><p class="kw t">生长激素↑</p><p style="font-size:29px;">促进脂肪分解，减少外周葡萄糖利用</p></div>
+<div class="step" data-s="1">
+<p class="when">关键调节激素</p>
+<h3>核心信号：胰高血糖素/胰岛素比值升高</h3>
+<p class="body"><span class="em">胰高血糖素↑、胰岛素↓</span>最核心：糖原分解↑、糖异生↑，外周少摄取葡萄糖。<b>肾上腺素↑</b>在运动、寒冷、低氧下强烈激活；<b>皮质醇↑</b>诱导 PEPCK、分解肌蛋白提供原料；<b>生长激素↑</b>促进脂肪分解。</p>
+<details><summary>胰高血糖素在肝细胞内的作用链</summary><div class="in">
+<div class="chain"><span>受体</span><em>→</em><span>Gs</span><em>→</em><span>腺苷酸环化酶</span><em>→</em><span>cAMP↑</span><em>→</em><span>PKA</span></div>
+<p style="margin-top:10px">PKA 激活糖原磷酸化酶、使糖原合酶失活；使果糖-2,6-二磷酸下降（糖酵解↓、糖异生↑）；经 CREB 诱导 PEPCK、葡萄糖-6-磷酸酶基因转录。同时低胰岛素使 GLUT4 转位减少，脂肪酸氧化又抑制糖利用（Randle 循环），把葡萄糖留给脑。</p>
+</div></details>
 </div>
-<div class="grow"></div><p class="label" style="margin-bottom:24px;">胰高血糖素在肝细胞内的作用链</p>
-<div class="track"><div class="node "><div class="rail"><div class="dot o"></div><div class="line"></div></div><div class="body"><p>受体 → Gs</p></div></div><div class="node "><div class="rail"><div class="dot o"></div><div class="line"></div></div><div class="body"><p>腺苷酸环化酶</p></div></div><div class="node "><div class="rail"><div class="dot o"></div><div class="line"></div></div><div class="body"><p>cAMP↑ → PKA</p></div></div><div class="node "><div class="rail"><div class="dot "></div></div><div class="body"><p><b>糖原分解↑ 糖异生↑</b><br><span class="small">果糖-2,6-二磷酸↓，CREB 诱导 PEPCK</span></p></div></div></div>
 
-</section>
-<section data-transition="fade" id="b-switch" class="sand">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+<!-- chapter b -->
+<div class="chap" id="qb">
 <p class="eyebrow">问题 b · 饥饿超过 48 小时</p>
-<h2>肝糖原耗尽后，必须更换“主燃料”</h2>
-<div class="row grow" style="gap:0;align-items:stretch;">
-<div class="col" style="width:640px;padding-right:64px;">
-<p class="label">为什么必须更换</p>
-<p class="kw" style="font-size:60px;color:var(--ink);margin-top:12px;">脂肪酸<span class="em">不能</span><br>净生成葡萄糖</p>
-<p style="margin-top:28px;">丙酮酸脱氢酶反应不可逆，乙酰CoA 无法转变回丙酮酸；脂肪里只有甘油能够生成葡萄糖。</p>
-<p class="rule-l" style="margin-top:36px;color:var(--ink);">若脑仅利用葡萄糖，就只能持续分解肌肉蛋白——无法持续。</p>
+<h2 class="h2">肝糖原耗尽后，必须更换“主燃料”</h2>
 </div>
-<div class="vrule"></div>
-<div class="col grow" style="padding-left:64px;">
-<p class="label" style="margin-bottom:24px;">机体如何切换</p>
-<div class="vtrack"><div class="vnode r1"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw" style="font-size:36px;">脂肪大量动员</p><p style="font-size:26px;">ATGL、HSL 激活，血浆游离脂肪酸明显升高</p></div></div><div class="vnode r2"><div class="vrail"><div class="dot t"></div><div class="vline"></div></div><div class="vbody"><p class="kw t" style="font-size:36px;">多数组织改为燃烧脂肪酸</p><p style="font-size:26px;">骨骼肌、心肌、肾皮质依靠 β-氧化供能</p></div></div><div class="vnode r3"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw" style="font-size:36px;">肝脏大量生成酮体</p><p style="font-size:26px;">给不能利用脂肪酸的脑提供替代燃料</p></div></div><div class="vnode r4"><div class="vrail"><div class="dot t"></div></div><div class="vbody"><p class="kw t" style="font-size:36px;">肾糖异生增加 · 能耗下降</p><p style="font-size:26px;">利用谷氨酰胺生成葡萄糖，分泌氨、排出酸；T3↓、瘦素↓</p></div></div></div>
+
+<div class="step" data-s="2">
+<p class="when">约 24–48 h</p>
+<h3>脂肪酸不能净生成葡萄糖</h3>
+<p class="body">丙酮酸脱氢酶反应不可逆，乙酰CoA 无法转变回丙酮酸；脂肪里只有甘油能够生成葡萄糖。若脑仅利用葡萄糖，就只能持续分解肌肉蛋白——这无法持续。</p>
+<p class="body">于是机体切换模式：<b>脂肪大量动员</b>（ATGL、HSL 激活），<b>多数组织改为燃烧脂肪酸</b>，<b>肝脏大量生成酮体</b>，肾糖异生增加，能耗下降。</p>
+</div>
+
+<div class="step" data-s="3" data-k="1">
+<p class="when">肝内生酮 · 激素信号一路放行</p>
+<h3>酮体是怎样生成的</h3>
+<div class="kseq" id="kseq">
+<div><i>1</i><p><b>激素：</b>胰岛素↓、胰高血糖素↑</p></div>
+<div><i>2</i><p><b>解除刹车：</b>ACC 失活 → 丙二酸单酰CoA↓ → CPT-1 解除抑制<span>脂酰CoA 大量进入线粒体</span></p></div>
+<div><i>3</i><p><b>β-氧化：</b>乙酰CoA 堆积<span>草酰乙酸被糖异生消耗，三羧酸循环“消化不了”</span></p></div>
+<div><i>4</i><p><b>生成酮体：</b>HMG-CoA 合酶（限速）→ 乙酰乙酸、β-羟丁酸、丙酮</p></div>
+</div>
+<p class="body" style="margin-top:16px">肝脏缺乏<b>琥珀酰CoA转硫酶（SCOT）</b>，自己不能利用酮体——<span class="em">肝内生成，肝外利用</span>。</p>
+</div>
+
+<div class="step" data-s="3">
+<p class="when">血酮浓度一路攀升（mmol/L）</p>
+<h3>从 0.1 到 6–8</h3>
+<div class="ladder">
+<div><b style="font-size:40px;color:var(--mute)">0.1</b><span>禁食 12 h</span></div>
+<div style="padding-bottom:26px"><b style="font-size:58px">2.3</b><span>禁食 72 h</span></div>
+<div style="padding-bottom:56px"><b style="font-size:78px">6–8</b><span>长期饥饿</span></div>
+</div>
+<p class="cite">0.1 与 2.3 为健康受试者血清 β-羟丁酸均值（参考文献 2）；6–8 mM 为长期饥饿时血浆酮体可达水平（参考文献 3）。登山者因运动消耗，进入酮症会更早。</p>
+</div>
+
+<div class="step" data-s="4">
+<p class="when">酮体扮演什么角色 · 点击展开</p>
+<h3>把脂肪的能量输送进大脑</h3>
+<div class="roles">
+<button aria-expanded="false"><b>① 水溶性燃料</b><span class="d">不需载体蛋白运输；经 MCT1（饥饿时表达上调）透过血脑屏障。</span></button>
+<button aria-expanded="false"><b>② 脑的替代能源</b><span class="d">脑不能利用脂肪酸，却能利用酮体；长期饥饿时可提供脑能量的大部分。</span></button>
+<button aria-expanded="false"><b>③ 节约蛋白质</b><span class="d">脑减少利用葡萄糖 → 糖异生减少消耗氨基酸 → 肌肉分解减少。这是最重要的生存意义。</span></button>
+<button aria-expanded="false"><b>④ 低氧下更节省氧气</b><span class="d">每消耗 1 分子 O₂，酮体氧化产生的 ATP 多于脂肪酸。</span></button>
+<button aria-expanded="false"><b>⑤ 信号分子</b><span class="d">β-羟丁酸抑制 HDAC，经 HCAR2 负反馈抑制脂解，抑制 NLRP3 炎症小体。</span></button>
+<button aria-expanded="false" class="risk"><b>⑥ 风险：酸性</b><span class="d">高原过度通气削弱缓冲能力，合并脱水时酸碱紊乱风险增加；血尿酸可升高。</span></button>
 </div>
 </div>
 
+<div class="step" data-s="5">
+<p class="when">数周后 · 酮体的最大意义</p>
+<h3>从“分解蛋白应急”转为“燃烧脂肪持久战”</h3>
+<div class="vs">
+<div><span class="muted" style="font-size:14px">脑每日葡萄糖消耗</span><b><s>120 g</s>→ 40 g</b><span style="font-size:15px;color:var(--body)">酮体替代后需求大幅下降</span></div>
+<div><span class="muted" style="font-size:14px">机体每日分解蛋白质</span><b><s>75 g</s>→ 20 g</b><span style="font-size:15px;color:var(--body)">尿氮排出随之明显下降</span></div>
+</div>
+<p class="body" style="margin-top:22px">节省下来的是肌肉、心肌和酶——这正是饥饿能被耐受数周的原因。</p>
+</div>
+</div>
+</div>
 </section>
-<section data-transition="fade" id="b-ketogenesis">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<p class="eyebrow">问题 b · 酮体是怎样生成的</p>
-<h2>肝内生酮：激素信号一路放行</h2>
-<div class="track"><div class="node r1"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="label">① 激素</p><p>胰岛素↓<br>胰高血糖素↑</p></div></div><div class="node r2"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="label">② 解除刹车</p><p>ACC 失活<br>丙二酸单酰CoA↓<br>CPT-1 解除抑制</p></div></div><div class="node r3"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="label">③ β-氧化</p><p>乙酰CoA 堆积<br><span class="small">草酰乙酸被糖异生消耗</span></p></div></div><div class="node r4"><div class="rail"><div class="dot "></div><div class="line"></div><x-shape kind="arrow-right" style="width:28px;height:24px;background:var(--line);flex:none;"></x-shape></div><div class="body"><p class="label">④ 生成酮体</p><p>HMG-CoA 合酶（限速）<br>乙酰乙酸、β-羟丁酸、丙酮</p></div></div></div>
-<div class="row" style="margin-top:56px;gap:0;align-items:stretch;">
-<div class="col" style="width:760px;padding-right:56px;">
-<p class="kw t">肝内生成，肝外利用</p>
-<p>肝脏缺乏<b>琥珀酰CoA转硫酶（SCOT）</b>，自己不能利用酮体，只能全部输出给脑、心、肌肉和肾。</p>
-</div>
-<div class="vrule"></div>
-<div class="col grow" style="padding-left:56px;">
-<p class="label">血酮浓度一路攀升（mmol/L，大致值）</p>
-<div class="row" style="gap:40px;align-items:flex-end;margin-top:8px;">
-<div class="col r4"><p class="num" style="font-size:56px;color:var(--mute);">0.1</p><p class="small">正常空腹</p></div>
-<div class="col r5" style="padding-bottom:36px;"><p class="num" style="font-size:72px;">1–2</p><p class="small">饥饿 2–3 天</p></div>
-<div class="col r6" style="padding-bottom:72px;"><p class="num" style="font-size:88px;">数个</p><p class="small">约 1 周</p></div>
-</div>
-</div>
-</div>
 
-</section>
-<section data-transition="fade" id="b-ketone-roles">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<svg aria-label="六条连线从中心的酮体指向六个作用" viewBox="0 0 1920 1080" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><path data-p="1" d="M688 330 C 768 330, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="2" d="M688 550 C 768 550, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="3" d="M688 770 C 768 770, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="4" d="M1232 330 C 1152 330, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="5" d="M1232 550 C 1152 550, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="6" d="M1232 770 C 1152 770, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path></svg>
-<p class="eyebrow">问题 b · 酮体扮演什么角色</p>
-<h2>酮体：把脂肪的能量输送进大脑</h2>
-<p class="small" style="position:absolute;left:660px;top:930px;width:600px;text-align:center;color:var(--mute);">点击任一作用，高亮它与酮体的连线</p>
-<div class="hub r1" style="left:810px;top:470px;"><p class="kw" style="font-size:64px;margin:0;">酮体</p><p class="small" style="text-align:center;">乙酰乙酸<br>β-羟丁酸</p></div>
-<div class="role r2" data-r="1" tabindex="0" role="button" style="position:absolute;left:128px;top:300px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">① 水溶性燃料</p><p style="font-size:26px;">不需载体蛋白运输；经 MCT1 透过血脑屏障</p></div><div class="role r3" data-r="2" tabindex="0" role="button" style="position:absolute;left:128px;top:520px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">② 脑的替代能源</p><p style="font-size:26px;">脑不能利用脂肪酸，却能利用酮体；数周后约 2/3 能量来自酮体</p></div><div class="role r4" data-r="3" tabindex="0" role="button" style="position:absolute;left:128px;top:740px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">③ 节约蛋白质</p><p style="font-size:26px;">脑减少利用葡萄糖 → 糖异生减少消耗氨基酸 → 肌肉分解减少</p></div><div class="role r2" data-r="4" tabindex="0" role="button" style="position:absolute;left:1252px;top:300px;width:540px;"><p class="kw" style="font-size:34px;color:var(--teal);">④ 低氧下更节省氧气</p><p style="font-size:26px;">每消耗 1 分子 O₂，产生的 ATP 多于脂肪酸</p></div><div class="role r3" data-r="5" tabindex="0" role="button" style="position:absolute;left:1252px;top:520px;width:540px;"><p class="kw" style="font-size:34px;color:var(--teal);">⑤ 信号分子</p><p style="font-size:26px;">β-羟丁酸抑制 HDAC，经 HCAR2 负反馈抑制脂解，抑制 NLRP3</p></div><div class="role r4" data-r="6" tabindex="0" role="button" style="position:absolute;left:1252px;top:740px;width:540px;"><p class="kw" style="font-size:34px;color:var(--mute);">⑥ 风险：酸性</p><p style="font-size:26px;">高原过度通气削弱缓冲，合并脱水时酸碱紊乱风险增加；血尿酸可升高</p></div>
-
-</section>
-<section data-transition="push" id="b-sparing" class="dark">
-<div class="orb" style="left:560px;top:80px;width:1000px;height:1000px;"></div>
-<p class="eyebrow">问题 b · 酮体的最大意义</p>
-<h2>从“分解蛋白应急”转为“燃烧脂肪持久战”</h2>
-<div class="row grow" style="gap:0;align-items:center;">
-<div class="col grow r1" style="padding-right:64px;"><p class="label" style="color:#85CED1;">脑每日葡萄糖消耗</p><p class="num glow-num"><span style="color:#6FA3A6;">120 g</span> → 40 g</p><p style="margin-top:16px;">酮体替代后，脑对葡萄糖的需求大幅下降（长期饥饿时）</p></div>
-<div class="vrule" style="height:300px;align-self:center;"></div>
-<div class="col grow r2" style="padding-left:64px;"><p class="label" style="color:#85CED1;">机体每日分解蛋白质</p><p class="num glow-num"><span style="color:#6FA3A6;">75 g</span> → 20 g</p><p style="margin-top:16px;">糖异生需要的氨基酸减少，尿氮排出也随之明显下降</p></div>
-</div>
-<p class="lead rule-l r3">节省下来的是肌肉、心肌和酶——这正是饥饿能被耐受数周的原因。</p>
-
-</section>
-<section data-transition="fade" id="c-organs">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+<!-- ========== chapter c ========== -->
+<section class="block" id="qc">
+<div class="wrap">
 <p class="eyebrow">问题 c · 长期饥饿下的器官改变</p>
-<h2>每个器官都在调整，各有代价</h2>
-<p class="small ix-tip">点击任一器官，展开详细说明</p>
-<div class="orow" style="border-bottom:3px solid var(--ink);padding-top:0;"><p class="label" style="width:200px;margin:0;">器官</p><p class="label" style="width:860px;margin:0;">结构或功能改变</p><p class="label" style="margin:0;">生存意义 / 代价</p></div><div class="orow ix-row r1" tabindex="0" role="button" aria-expanded="false"><p class="o">骨骼肌<span class="chev">＋</span></p><p class="c1">FOXO 激活，Atrogin-1、MuRF1 上调，自噬增强；肌纤维（尤其Ⅱ型）萎缩</p><p class="c2">提供糖异生原料；肌力下降，滑坠风险↑</p></div><div class="odet"><p>肌肉是全身最大的蛋白质储库：饥饿早期为肝、肾糖异生提供丙氨酸和谷氨酰胺，后期分解减慢以保存运动和呼吸功能；低氧本身也会加速肌肉萎缩。</p></div><div class="orow ix-row r2" tabindex="0" role="button" aria-expanded="false"><p class="o">大脑<span class="chev">＋</span></p><p class="c1">改用葡萄糖＋酮体，MCT1 上调；下丘脑 NPY/AgRP↑</p><p class="c2">保障最高优先级器官；判断力、注意力下降</p></div><div class="odet"><p>脑不能直接利用脂肪酸；随饥饿延长，酮体所占比例升高，数周后约 2/3 能量来自酮体，每日葡萄糖消耗由约 120 g 降至约 40 g。</p></div><div class="orow ix-row r3" tabindex="0" role="button" aria-expanded="false"><p class="o">肝脏<span class="chev">＋</span></p><p class="c1">糖原耗竭；糖异生、生酮酶上调，PPARα 激活，分泌 FGF21</p><p class="c2">代谢枢纽：把脂肪、蛋白转变为葡萄糖和酮体</p></div><div class="odet"><p>PEPCK、葡萄糖-6-磷酸酶、CPT-1、HMG-CoA 合酶表达上调；早期尿素合成增加以处理氨，后期随蛋白分解减少而下降。</p></div><div class="orow ix-row r4" tabindex="0" role="button" aria-expanded="false"><p class="o">脂肪<span class="chev">＋</span></p><p class="c1">甘油三酯持续动员，脂肪细胞缩小，瘦素↓</p><p class="c2">主要能量储备；瘦素↓触发全身节能</p></div><div class="odet"><p>70 kg 成人约有 15 kg 脂肪，储能超过 13 万 kcal；瘦素下降触发甲状腺轴、生殖轴受抑和食欲增强等节能、觅食反应。</p></div><div class="orow ix-row r5" tabindex="0" role="button" aria-expanded="false"><p class="o">心脏<span class="chev">＋</span></p><p class="c1">以脂肪酸、酮体为燃料；严重时心肌蛋白也被分解</p><p class="c2">心率下降节省能量；电解质紊乱容易导致心律失常</p></div><div class="odet"><p>长期严重饥饿时心肌蛋白也会分解，出现心动过缓、低血压；合并钾、镁、磷紊乱时，心律失常风险增加。</p></div><div class="orow ix-row r6" tabindex="0" role="button" aria-expanded="false"><p class="o">肾 · 其他<span class="chev">＋</span></p><p class="c1">肾糖异生、泌氨↑；肠黏膜萎缩；免疫力↓；T3↓</p><p class="c2">补充血糖并排出酸性物质；但易感染、易失温</p></div><div class="odet"><p>肾皮质利用谷氨酰胺进行糖异生，并以 NH₄⁺ 形式排酸；肠黏膜萎缩影响复食后吸收；淋巴细胞减少，容易感染；T3 下降使体温调节减弱。</p></div>
-
+<h2 class="h2">每个器官都在调整，各有代价</h2>
+<p class="intro">点击任一器官，展开详细说明。</p>
+<div class="organs">
+<button class="organ reveal" aria-expanded="false"><h3>骨骼肌</h3><p class="chg">FOXO 激活，Atrogin-1、MuRF1 上调，自噬增强；肌纤维（尤其 Ⅱ 型）萎缩</p><p class="why">提供糖异生原料；肌力下降，滑坠风险↑</p><p class="more">肌肉是全身最大的蛋白质储库：饥饿早期为肝、肾糖异生提供丙氨酸和谷氨酰胺，后期分解减慢以保存运动和呼吸功能；低氧本身也会加速肌肉萎缩。</p></button>
+<button class="organ reveal" aria-expanded="false"><h3>大脑</h3><p class="chg">改用葡萄糖＋酮体，MCT1 上调；下丘脑 NPY/AgRP↑</p><p class="why">保障最高优先级器官；判断力、注意力下降</p><p class="more">脑不能直接利用脂肪酸；随饥饿延长，酮体所占比例升高，脑每日葡萄糖消耗由约 120 g 降至约 40 g。低血糖叠加低氧，对需要持续准确判断的登山是隐患。</p></button>
+<button class="organ reveal" aria-expanded="false"><h3>肝脏</h3><p class="chg">糖原耗竭；糖异生、生酮酶上调，PPARα 激活，分泌 FGF21</p><p class="why">代谢枢纽：把脂肪、蛋白转变为葡萄糖和酮体</p><p class="more">PEPCK、葡萄糖-6-磷酸酶、CPT-1、HMG-CoA 合酶表达上调；早期尿素合成增加以处理氨，后期随蛋白分解减少而下降。</p></button>
+<button class="organ reveal" aria-expanded="false"><h3>脂肪</h3><p class="chg">甘油三酯持续动员，脂肪细胞缩小，瘦素↓</p><p class="why">主要能量储备；瘦素↓触发全身节能</p><p class="more">70 kg 成人约有 15 kg 脂肪，储能超过 13 万 kcal；瘦素下降触发甲状腺轴、生殖轴受抑和食欲增强等节能、觅食反应。</p></button>
+<button class="organ reveal" aria-expanded="false"><h3>心脏</h3><p class="chg">以脂肪酸、酮体为燃料；严重时心肌蛋白也被分解</p><p class="why">心率下降节省能量；电解质紊乱容易导致心律失常</p><p class="more">长期严重饥饿时出现心动过缓、低血压；合并钾、镁、磷紊乱时，心律失常风险增加。</p></button>
+<button class="organ reveal" aria-expanded="false"><h3>肾 · 其他</h3><p class="chg">肾糖异生、泌氨↑；肠黏膜萎缩；免疫力↓；T3↓</p><p class="why">补充血糖并排出酸性物质；但容易感染、失温</p><p class="more">肾皮质利用谷氨酰胺进行糖异生，并以 NH₄⁺ 形式排酸；肠黏膜萎缩影响复食后吸收；淋巴细胞减少；T3 下降使体温调节减弱。</p></button>
+</div>
+</div>
 </section>
-<section data-transition="push" id="c-meaning" class="sand">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+
+<section class="block mist">
+<div class="wrap">
 <p class="eyebrow">问题 c · 这些改变对生存有何意义</p>
-<h2>整体策略：保障脑供能、动用脂肪、节约蛋白、降低能耗</h2>
-<div class="track"><div class="node r1"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="kw">保障脑供能</p><p>肝、肾糖异生保证脑和红细胞的最低葡萄糖需求</p></div></div><div class="node r2"><div class="rail"><div class="dot t"></div><div class="line"></div></div><div class="body"><p class="kw t">动用脂肪</p><p>脂肪和酮体取代葡萄糖，成为主要燃料</p></div></div><div class="node r3"><div class="rail"><div class="dot "></div><div class="line"></div></div><div class="body"><p class="kw">节约蛋白</p><p>酮体为脑供能，减少氨基酸消耗，保存功能蛋白</p></div></div><div class="node r4"><div class="rail"><div class="dot t"></div><div class="line"></div><x-shape kind="arrow-right" style="width:28px;height:24px;background:var(--line);flex:none;"></x-shape></div><div class="body"><p class="kw t">降低能耗</p><p>T3、瘦素、交感活性下降，基础代谢率降低</p></div></div></div>
-<div class="grow"></div>
-<div class="row" style="gap:0;align-items:stretch;">
-<div class="col grow r5" style="padding-right:56px;"><p class="label" style="color:var(--teal);">收益</p><p class="lead">健康成人在有饮水时可耐受数周饥饿。</p></div>
-<div class="vrule"></div>
-<div class="col grow r6" style="padding-left:56px;"><p class="label" style="color:var(--accent);">代价</p><p class="lead">肌肉丢失、免疫和认知下降；脂肪耗尽后蛋白质大量分解，危及生命。</p></div>
+<h2 class="h2">整体策略：保障脑供能、动用脂肪、节约蛋白、降低能耗</h2>
+<div class="strategy reveal">
+<div><h3>保障脑供能</h3><p>肝、肾糖异生保证脑和红细胞的最低葡萄糖需求</p></div>
+<div><h3 style="color:var(--indigo)">动用脂肪</h3><p>脂肪和酮体取代葡萄糖，成为主要燃料</p></div>
+<div><h3>节约蛋白</h3><p>酮体为脑供能，减少氨基酸消耗，保存功能蛋白</p></div>
+<div><h3 style="color:var(--indigo)">降低能耗</h3><p>T3、瘦素、交感活性下降，基础代谢率降低</p></div>
 </div>
-
+<div class="ledger reveal">
+<div><p class="eyebrow" style="color:var(--a600)">收益</p><p style="margin-top:8px">健康成人在有饮水时可耐受数周饥饿。</p></div>
+<div><p class="eyebrow" style="color:var(--mute)">代价</p><p style="margin-top:8px">肌肉丢失、免疫和认知下降；脂肪耗尽后蛋白质大量分解，危及生命。</p></div>
+</div>
+</div>
 </section>
-<section data-transition="fade" id="practice">
-<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+
+<!-- ========== tips ========== -->
+<section class="block" id="tips">
+<div class="wrap">
 <p class="eyebrow">延伸讨论</p>
-<h2>对这位登山者的实际启示</h2>
-<div class="row" style="gap:80px;">
-<div class="col grow">
-<div class="row r1" style="gap:32px;"><p class="num" style="font-size:72px;width:110px;">01</p><div class="col grow"><p class="kw" style="font-size:40px;">少量碳水，作用很大</p><p style="font-size:29px;">热量不足也要补充碳水化合物：明显减少肌肉蛋白分解、减轻酮症</p></div></div>
-<div class="hair" style="margin:52px 0;"></div>
-<div class="row r2" style="gap:32px;"><p class="num" style="font-size:72px;width:110px;">02</p><div class="col grow"><p class="kw" style="font-size:40px;">补足水分和电解质</p><p style="font-size:29px;">高原失水多；补液减轻酸碱紊乱，帮助酮体、尿酸排出</p></div></div>
-<div class="hair" style="margin:52px 0;"></div>
-<div class="row r3" style="gap:32px;"><p class="num" style="font-size:72px;width:110px;">03</p><div class="col grow"><p class="kw" style="font-size:40px;">分清饥饿与高原反应</p><p style="font-size:29px;">症状相似、相互加重；意识改变或步态不稳，应及时下撤就医</p></div></div>
+<h2 class="h2">对这位登山者的实际启示</h2>
+<div class="tips">
+<div class="reveal">
+<div class="tip"><p class="n">01</p><div><h3>少量碳水，作用很大</h3><p>热量不足也要补充碳水化合物：明显减少肌肉蛋白分解、减轻酮症。</p></div></div>
+<div class="tip"><p class="n">02</p><div><h3>补足水分和电解质</h3><p>高原失水多；补液减轻酸碱紊乱，帮助酮体、尿酸排出。</p></div></div>
+<div class="tip"><p class="n">03</p><div><h3>分清饥饿与高原反应</h3><p>症状相似、相互加重；出现意识改变或步态不稳，应及时下撤就医。</p></div></div>
 </div>
-<div class="col r4" style="width:640px;">
-<p class="label">下山之后最要警惕</p>
-<p class="kw" style="font-size:56px;">再喂养综合征</p>
-<p style="font-size:29px;margin-top:8px;">几乎不进食超过约 5 天即属高危。恢复进食后胰岛素骤升，磷、钾、镁转入细胞，可能导致心律失常；维生素 B₁ 被大量消耗，可诱发韦尼克脑病。</p>
-<p class="rule-l" style="margin-top:32px;color:var(--ink);font-size:30px;"><b>先少后多，进食前补充 B₁，监测电解质。</b></p>
+<div class="alert reveal">
+<p class="eyebrow">下山之后最要警惕</p>
+<h3>再喂养综合征</h3>
+<p>几乎不进食超过约 5 天即属高危。恢复进食后胰岛素骤升，磷、钾、镁转入细胞，可能导致心律失常；维生素 B₁ 被大量消耗，可诱发韦尼克脑病。</p>
+<p class="do">先少后多，进食前补充 B₁，监测电解质。</p>
 </div>
 </div>
-
+</div>
 </section>
-<section data-transition="fade" id="summary" class="dark">
-<div class="orb" style="left:1020px;top:0px;width:900px;height:900px;"></div>
+
+<!-- ========== summary ========== -->
+<section class="block summary dark" id="sum">
+<div class="wrap" style="position:relative">
 <p class="eyebrow">总结</p>
-<h2>三个问题，一条主线</h2>
-<div class="vtrack loose"><div class="vnode r1"><div class="vrail"><div class="dot o"></div><div class="vline"></div></div><div class="vbody"><p class="kw">a · 0–24 h</p><p class="lead">肝糖原分解接力糖异生；胰高血糖素/胰岛素比值升高是核心信号；糖酵解不能升高血糖。</p></div></div><div class="vnode r2"><div class="vrail"><div class="dot o"></div><div class="vline"></div></div><div class="vbody"><p class="kw">b · 48 h 后</p><p class="lead">脂肪成为主燃料，肝内生成酮体、肝外利用酮体；酮体为脑供能，从而节约蛋白质。</p></div></div><div class="vnode r3"><div class="vrail"><div class="dot "></div></div><div class="vbody"><p class="kw">c · 长期饥饿</p><p class="lead">肌肉萎缩、大脑改用酮体、代谢率下降——以功能代价换取生存时间。</p></div></div></div>
-<div class="grow"></div>
-<p class="rule-l r4">供讨论：如果登山者是 1 型糖尿病患者（缺乏胰岛素），同样的饥饿会带来什么不同的后果？</p>
-
-</section>
+<h2 class="h2">三个问题，一条主线</h2>
+<div class="sumline">
+<div class="reveal"><b>a · 0–24 h</b><p>肝糖原分解接力糖异生；胰高血糖素/胰岛素比值升高是核心信号；糖酵解不能升高血糖。</p></div>
+<div class="reveal"><b>b · 48 h 后</b><p>脂肪成为主燃料，肝内生成酮体、肝外利用酮体；酮体为脑供能，从而节约蛋白质。</p></div>
+<div class="reveal"><b>c · 长期饥饿</b><p>肌肉萎缩、大脑改用酮体、代谢率下降——以功能代价换取生存时间。</p></div>
 </div>
-<div id="bar"></div>
-<div id="nav"><button id="pv" aria-label="上一页">‹</button><span id="cnt"></span><button id="nx" aria-label="下一页">›</button><button id="ovb" aria-label="目录">☰</button></div>
-<div id="hint">← → 翻页 · O 目录 · F 全屏</div>
-<div id="ov" role="dialog" aria-label="目录"><h3>目录（点击跳转，Esc 关闭）</h3><ol></ol></div>
+<p class="discuss reveal">供讨论：如果登山者是 1 型糖尿病患者（缺乏胰岛素），同样的饥饿会带来什么不同的后果？</p>
+</div>
+</section>
+<footer><div class="wrap">
+<p>参考文献</p>
+<ol>
+<li>Owen OE, Morgan AP, Kemp HG, et al. Brain metabolism during fasting. <i>J Clin Invest</i>. 1967;46(10):1589–1595. <a href="https://www.jci.org/articles/view/105650">链接</a></li>
+<li>72 小时禁食前后代谢物与激素水平（表 2）. PMC6153507. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6153507/">链接</a></li>
+<li>Ketone body therapy: from the ketogenic diet to the oral administration of ketone ester. <i>J Lipid Res</i>. 2014;55(9):1818–1826. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4617348/">链接</a></li>
+</ol>
+<p style="margin-top:16px">其余数值为生物化学教材常用的大致值。饥饿时钟中的条形仅表示相对趋势。</p>
+</div></footer>
+
 <script>
-var TITLES=["案例二 长时间饥饿状态下的代谢适应", "一次能量“入不敷出”的高原徒步", "饥饿时，机体按四个优先原则调度能量", "饥饿不同阶段：燃料来源一路变化", "饥饿进行到哪一步，身体就切换到哪种模式", "血糖依靠两条途径接力维持", "糖酵解不能升高血糖", "核心信号：胰高血糖素/胰岛素比值升高", "肝糖原耗尽后，必须更换“主燃料”", "肝内生酮：激素信号一路放行", "酮体：把脂肪的能量输送进大脑", "从“分解蛋白应急”转为“燃烧脂肪持久战”", "每个器官都在调整，各有代价", "整体策略：保障脑供能、动用脂肪、节约蛋白、降低能耗", "对这位登山者的实际启示", "三个问题，一条主线"];
-
 (function(){
-var stage=document.getElementById('stage'),S=[].slice.call(stage.children),bar=document.getElementById('bar'),cnt=document.getElementById('cnt'),i=0;
-var ids=S.map(function(s){return s.id;});
-function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
-function show(n,dir){
-  n=Math.max(0,Math.min(S.length-1,n));
-  var prev=S[i];
-  var t=(dir>0?prev.getAttribute('data-transition'):S[n].getAttribute('data-transition'))||'fade';
-  S.forEach(function(s){s.classList.remove('on','in-fade','in-push','in-pushback');});
-  var cur=S[n];void cur.offsetWidth;
-  cur.classList.add('on', t==='push'?(dir<0?'in-pushback':'in-push'):'in-fade');
-  i=n;bar.style.width=((n+1)/S.length*100)+'%';cnt.textContent=(n+1)+' / '+S.length;
-  history.replaceState(null,'','#'+(n+1));
-  [].forEach.call(document.querySelectorAll('#ov li'),function(li,k){li.classList.toggle('cur',k===n);});
-}
-function go(d){if(i+d>=0&&i+d<S.length)show(i+d,d);}
-function goId(id){var n=ids.indexOf(id);if(n>=0)show(n,n>i?1:-1);}
-var INTER='button,input,a,label,.ix-row,.role,#nav,#ov';
-addEventListener('resize',fit);
-addEventListener('keydown',function(e){
-  if(e.target.tagName==='INPUT')return;
-  if(document.getElementById('ov').classList.contains('on')){if(e.key==='Escape'||e.key==='o'||e.key==='O')toggleOv();return;}
-  if((e.key===' '||e.key==='Enter')&&e.target.closest&&e.target.closest('[role=button],button'))return;
-  if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(1);}
-  else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(-1);}
-  else if(e.key==='Home')show(0,-1);else if(e.key==='End')show(S.length-1,1);
-  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
-  else if(e.key==='o'||e.key==='O')toggleOv();
-});
-addEventListener('click',function(e){if(e.target.closest(INTER))return;go(e.clientX>innerWidth/3?1:-1);});
-var x0=null;addEventListener('touchstart',function(e){x0=e.target.closest(INTER)?null:e.touches[0].clientX;},{passive:true});
-addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null;});
-addEventListener('hashchange',function(){var m=parseInt(location.hash.slice(1),10);if(m>0&&m-1!==i)show(m-1,m-1>i?1:-1);});
-document.getElementById('pv').onclick=function(){go(-1);};
-document.getElementById('nx').onclick=function(){go(1);};
-document.getElementById('ovb').onclick=toggleOv;
-function toggleOv(){document.getElementById('ov').classList.toggle('on');}
-var ol=document.querySelector('#ov ol');
-TITLES.forEach(function(t,k){var li=document.createElement('li');var a=document.createElement('a');a.href='#';a.textContent=t;a.onclick=function(ev){ev.preventDefault();toggleOv();show(k,k>i?1:-1);};li.appendChild(a);ol.appendChild(li);});
-document.getElementById('ov').addEventListener('click',function(e){if(e.target.id==='ov')toggleOv();});
-
-/* jump links */
-[].forEach.call(document.querySelectorAll('a.jump'),function(a){a.onclick=function(e){e.preventDefault();goId(a.getAttribute('data-go'));};});
-
-/* explore slider */
-var PH=[
- {n:'吸收后期 · 餐后 4–12 h',src:'肝糖原分解为主，糖异生开始',br:'葡萄糖',h:'胰岛素↓，胰高血糖素↑',v:[85,25,20,5,20]},
- {n:'饥饿早期 · 12–48 h',src:'肝糖原耗竭，糖异生成为主体',br:'葡萄糖',h:'胰高血糖素/胰岛素↑，皮质醇↑',v:[15,85,55,25,75]},
- {n:'饥饿中期 · 2–7 天',src:'肝糖异生为主，肾糖异生增加',br:'葡萄糖＋酮体（酮体比例上升）',h:'酮体明显升高，生长激素↑，T3↓',v:[5,80,80,65,55]},
- {n:'长期饥饿 · 1 周以上',src:'肝、肾糖异生，氨基酸比例↓',br:'酮体为主（约 2/3）',h:'瘦素↓，基础代谢率↓',v:[5,60,90,90,25]}];
-var rg=document.getElementById('ph-range');
-function ph(k){var p=PH[k];rg.value=k;
-  var nm=document.getElementById('ph-name');nm.textContent=p.n;nm.classList.remove('flash');void nm.offsetWidth;nm.classList.add('flash');
-  document.getElementById('ph-src').textContent=p.src;document.getElementById('ph-brain').textContent=p.br;document.getElementById('ph-horm').textContent=p.h;
-  [].forEach.call(document.querySelectorAll('.fill'),function(f){f.style.width=p.v[+f.getAttribute('data-k')]+'%';});
-  [].forEach.call(document.querySelectorAll('.ph-stop'),function(b){b.classList.toggle('on',+b.getAttribute('data-i')===k);});}
-rg.addEventListener('input',function(){ph(+rg.value);});
-[].forEach.call(document.querySelectorAll('.ph-stop'),function(b){b.onclick=function(){ph(+b.getAttribute('data-i'));};});
-ph(0);
-
-/* organ accordion */
-[].forEach.call(document.querySelectorAll('.ix-row'),function(r){
-  function tog(){var det=r.nextElementSibling,open=!r.classList.contains('open');
-    [].forEach.call(document.querySelectorAll('.ix-row'),function(o){o.classList.remove('open');o.setAttribute('aria-expanded','false');o.nextElementSibling.classList.remove('open');});
-    if(open){r.classList.add('open');r.setAttribute('aria-expanded','true');det.classList.add('open');}}
-  r.onclick=tog;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}};});
-
-/* ketone roles */
-var kr=document.getElementById('b-ketone-roles');
-[].forEach.call(kr.querySelectorAll('.role'),function(r){
-  function sel(){var on=!r.classList.contains('on');
-    [].forEach.call(kr.querySelectorAll('.role,path'),function(x){x.classList.remove('on');});
-    kr.classList.toggle('focus',on);
-    if(on){r.classList.add('on');var p=kr.querySelector('path[data-p="'+r.getAttribute('data-r')+'"]');if(p)p.classList.add('on');}}
-  r.onclick=sel;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};});
-
-
-fit();var h=parseInt(location.hash.slice(1),10);show(h>0?h-1:0,1);
+/* progress + nav */
+var prog=document.getElementById('prog'),nav=document.getElementById('nav'),hero=document.querySelector('.hero');
+function onScroll(){var h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';nav.classList.toggle('show',h.scrollTop>hero.offsetHeight*0.6);}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+var links=[].slice.call(document.querySelectorAll('#nav a'));
+var secs=links.map(function(a){return document.getElementById(a.getAttribute('data-s'));});
+function navUpdate(){var y=innerHeight*0.45,act=null;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)act=s.id;});links.forEach(function(a){a.classList.toggle('on',a.getAttribute('data-s')===act);});}
+addEventListener('scroll',navUpdate,{passive:true});navUpdate();
+/* scrolly chapter b markers belong to journey */
+/* reveal */
+var rv=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target);}});},{threshold:.15});
+[].forEach.call(document.querySelectorAll('.reveal'),function(el){rv.observe(el);});
+/* clock states */
+var ST=[
+ {t:'0–12 h',ph:'吸收后期 · 肝糖原分解为主',p:6, v:[85,25,20,5,20], k:0},
+ {t:'12–24 h',ph:'饥饿早期 · 糖异生接手',p:22, v:[20,85,50,20,75], k:0},
+ {t:'24–48 h',ph:'切换模式 · 脂肪大量动员',p:42, v:[5,80,80,45,65], k:15},
+ {t:'约 3 天',ph:'饥饿中期 · 血酮约 2.3 mmol/L',p:60, v:[5,75,85,65,55], k:30},
+ {t:'约 7 天',ph:'饥饿中期末 · 酮体比例继续上升',p:80, v:[5,65,90,80,40], k:45},
+ {t:'数周',ph:'长期饥饿 · 酮体约占脑能量 2/3',p:100,v:[5,55,90,95,25], k:67}];
+var cT=document.getElementById('c-t'),cP=document.getElementById('c-ph'),dial=document.getElementById('c-dial'),dot=document.getElementById('c-dot'),sg=document.getElementById('c-sg'),sk=document.getElementById('c-sk'),fills=[].slice.call(document.querySelectorAll('.clock .bar i'));
+var cur=-1;
+function setState(i){if(i===cur)return;cur=i;var s=ST[i];cT.textContent=s.t;cP.textContent=s.ph;dial.style.width=s.p+'%';dot.style.left=s.p+'%';
+  fills.forEach(function(f){f.style.width=s.v[+f.getAttribute('data-k')]+'%';});
+  sg.style.flexGrow=100-s.k;sk.style.flexGrow=s.k;sk.textContent=s.k>=12?'酮体':'';sg.textContent=s.k<=88?'葡萄糖':'';}
+setState(0);
+var steps=[].slice.call(document.querySelectorAll('.step'));
+var kseq=[].slice.call(document.querySelectorAll('#kseq div')),kTimer=null;
+function lightK(){kseq.forEach(function(d){d.classList.remove('lit');});clearInterval(kTimer);var n=0;kTimer=setInterval(function(){if(n<kseq.length){kseq[n].classList.add('lit');n++;}else clearInterval(kTimer);},450);}
+var stObs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){steps.forEach(function(s){s.classList.toggle('on',s===e.target);});setState(+e.target.getAttribute('data-s'));if(e.target.getAttribute('data-k'))lightK();}});},{rootMargin:'-45% 0px -45% 0px'});
+steps.forEach(function(s){stObs.observe(s);});
+/* toggles */
+function toggler(sel,single){var els=[].slice.call(document.querySelectorAll(sel));els.forEach(function(b){b.addEventListener('click',function(){var open=b.getAttribute('aria-expanded')!=='true';if(single)els.forEach(function(o){o.setAttribute('aria-expanded','false');});b.setAttribute('aria-expanded',open?'true':'false');});});}
+toggler('.roles button',false);toggler('.organ',false);
 })();
-
 </script>
 </body>
 </html>
