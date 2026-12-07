@@ -20,8 +20,7 @@ x-shape[kind="arrow-right"]{clip-path:polygon(0 0,100% 50%,0 100%);}
 @keyframes secPush{from{transform:translateX(160px);opacity:0}to{transform:none;opacity:1}}
 @keyframes secPushBack{from{transform:translateX(-160px);opacity:0}to{transform:none;opacity:1}}
 #bar{position:fixed;left:0;bottom:0;height:4px;background:#85CED1;transition:width .4s ease;z-index:9}
-#hint{position:fixed;right:16px;bottom:12px;font:13px/1.4 system-ui,sans-serif;color:#9FB8BB;opacity:.7;z-index:9;user-select:none}
-@media print{html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important}#stage>section{position:relative;display:flex!important;page-break-after:always}#bar,#hint{display:none}}
+#hint{position:fixed;right:16px;bottom:16px;font:13px/1.4 system-ui,sans-serif;color:#5F6B6E;opacity:.7;z-index:9;user-select:none}
 /* ===== deck.css ===== */
 :root{--ink:#12282D;--paper:#F6F4EF;--sand:#EFF9F9;--accent:#225F64;--teal:#2B3F73;--body:#44555A;--soft:#D9F1F2;--line:#B6E3E5;--dline:#2B5A5E;--mute:#5F6B6E;--glow:#85CED1;--sun:#F0C35A;--aqua:#85CED1;--dotp:#3C9AA0;}
 section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC','Microsoft YaHei',Arial,sans-serif;display:flex;flex-direction:column;}
@@ -145,6 +144,64 @@ h1{animation:blurIn 1.1s ease-out .2s both;}
 @keyframes flare{from{color:#F6F4EF;}to{color:#F0C35A;}}
 .glow-num{animation:zoomIn .9s cubic-bezier(.2,.7,.2,1) .5s both;}
 
+
+/* ===== interactive ===== */
+.ix-tip{color:var(--mute);margin:-36px 0 28px;}
+.ix-range{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:linear-gradient(90deg,#2B3F73,#85CED1);outline:none;margin:24px 0 8px;cursor:pointer;}
+.ix-range::-webkit-slider-thumb{-webkit-appearance:none;width:48px;height:48px;border-radius:50%;background:#F6F4EF;border:6px solid #225F64;box-shadow:0 4px 18px rgba(18,40,45,.25);cursor:grab;}
+.ix-range::-moz-range-thumb{width:40px;height:40px;border-radius:50%;background:#F6F4EF;border:6px solid #225F64;cursor:grab;}
+.ph-stops{display:flex;justify-content:space-between;margin-top:12px;}
+.ph-stop{font:inherit;font-size:24px;color:var(--mute);background:none;border:0;padding:8px 0;cursor:pointer;}
+.ph-stop.on{color:var(--accent);font-weight:700;}
+.ph-facts{display:grid;grid-template-columns:170px 1fr;row-gap:18px;margin-top:28px;align-items:baseline;}
+.ph-facts .label{margin:0;}
+.ph-v{font-size:30px;color:var(--ink);}
+.meter p{font-size:26px;color:var(--ink);margin-bottom:10px;}
+.track{height:22px;border-radius:11px;background:rgba(133,206,209,.25);overflow:hidden;}
+.fill{height:100%;width:0;border-radius:11px;background:#2B3F73;transition:width .7s cubic-bezier(.2,.7,.2,1);}
+.fill.f2{background:#3C9AA0;}
+.fill.f3{background:#225F64;}
+.flash{animation:phFlash .5s ease;}
+@keyframes phFlash{from{opacity:.2;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.ix-row{cursor:pointer;transition:background .25s;}
+.ix-row:hover,.ix-row.open{background:rgba(133,206,209,.18);}
+.chev{display:inline-block;margin-left:12px;font-size:24px;color:var(--mute);transition:transform .3s;}
+.ix-row.open .chev{transform:rotate(45deg);}
+.odet{max-height:0;overflow:hidden;flex-shrink:0;transition:max-height .45s ease;}
+.odet p{font-size:25px;line-height:1.55;color:var(--body);padding:12px 0 16px 200px;}
+.odet.open{max-height:200px;}
+.role{cursor:pointer;transition:filter .3s;}
+.role:hover .kw{text-decoration:underline;text-underline-offset:8px;}
+#b-ketone-roles.focus .role:not(.on){filter:opacity(.3);}
+#b-ketone-roles path{transition:stroke .3s, stroke-width .3s, opacity .3s;}
+#b-ketone-roles.focus path{opacity:.25;}
+#b-ketone-roles.focus path.on{opacity:1;stroke:#225F64;stroke-width:6;}
+a.jump{color:inherit;text-decoration:none;border-bottom:3px solid transparent;transition:border-color .25s;}
+a.jump:hover{border-bottom-color:var(--accent);}
+a.jump .arr{display:inline-block;transition:transform .25s;}
+a.jump:hover .arr{transform:translateX(8px);}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px;}
+.qz-opt{font:inherit;font-size:30px;text-align:left;line-height:1.45;padding:28px 36px;border-radius:16px;border:3px solid #B6E3E5;background:#F6F4EF;color:var(--ink);cursor:pointer;transition:border-color .2s, background .2s, transform .2s;}
+.qz-opt:hover:not(:disabled){border-color:#3C9AA0;transform:translateY(-3px);}
+.qz-opt:disabled{cursor:default;}
+.qz-opt.right{border-color:#225F64;background:#D9F1F2;}
+.qz-opt.wrong{border-color:#B4561F;background:#FBEDE6;}
+.qz-exp{font-size:28px;line-height:1.6;color:var(--ink);margin-top:36px;min-height:90px;}
+.qz-btn{font:inherit;font-size:28px;font-weight:700;padding:18px 40px;border-radius:40px;border:0;background:#225F64;color:#F6F4EF;cursor:pointer;}
+.qz-btn:disabled{opacity:.35;cursor:default;}
+#nav{position:fixed;left:16px;bottom:12px;display:flex;align-items:center;gap:6px;z-index:9;font:14px/1 system-ui,sans-serif;}
+#nav button{font:inherit;font-size:18px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(18,40,45,.72);color:#F6F4EF;cursor:pointer;}
+#nav button:hover{background:#225F64;}
+#nav span{color:#F6F4EF;background:rgba(18,40,45,.72);border-radius:18px;padding:11px 12px;min-width:52px;text-align:center;}
+#ov{position:fixed;inset:0;background:rgba(11,28,31,.97);z-index:20;display:none;overflow:auto;padding:48px;box-sizing:border-box;}
+#ov.on{display:block;}
+#ov h3{color:#F6F4EF;font:700 22px/1.4 system-ui,sans-serif;margin:0 0 20px;}
+#ov ol{columns:2;column-gap:48px;margin:0;padding-left:28px;color:#85CED1;font:18px/1.4 system-ui,sans-serif;}
+#ov li{margin-bottom:12px;break-inside:avoid;}
+#ov a{color:#F6F4EF;text-decoration:none;}
+#ov a:hover{color:#85CED1;}
+#ov li.cur a{color:#F0C35A;font-weight:700;}
+
 </style>
 </head>
 <body>
@@ -172,8 +229,8 @@ h1{animation:blurIn 1.1s ease-out .2s both;}
 </div>
 <div class="vrule"></div>
 <div class="col grow" style="justify-content:center;">
-<p class="label">今天要回答的三个问题</p>
-<div class="vtrack"><div class="vnode r1"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw">a · 0–24 小时</p><p>依靠哪些途径维持血糖？关键调节激素是什么？</p></div></div><div class="vnode r2"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw">b · 超过 48 小时</p><p>怎样从糖代谢为主转向脂代谢为主？酮体发挥什么作用？</p></div></div><div class="vnode r3"><div class="vrail"><div class="dot "></div></div><div class="vbody"><p class="kw">c · 长期饥饿</p><p>肌肉、大脑等器官会怎样改变？对生存有何意义？</p></div></div></div>
+<p class="label">今天要回答的三个问题（点击直接跳转）</p>
+<div class="vtrack"><div class="vnode r1"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw"><a class="jump" href="#" data-go="a-sources">a · 0–24 小时 <span class="arr">→</span></a></p><p>依靠哪些途径维持血糖？关键调节激素是什么？</p></div></div><div class="vnode r2"><div class="vrail"><div class="dot "></div><div class="vline"></div></div><div class="vbody"><p class="kw"><a class="jump" href="#" data-go="b-switch">b · 超过 48 小时 <span class="arr">→</span></a></p><p>怎样从糖代谢为主转向脂代谢为主？酮体发挥什么作用？</p></div></div><div class="vnode r3"><div class="vrail"><div class="dot "></div></div><div class="vbody"><p class="kw"><a class="jump" href="#" data-go="c-organs">c · 长期饥饿 <span class="arr">→</span></a></p><p>肌肉、大脑等器官会怎样改变？对生存有何意义？</p></div></div></div>
 </div>
 </div>
 
@@ -195,6 +252,34 @@ h1{animation:blurIn 1.1s ease-out .2s both;}
 <div class="grow"></div>
 <p class="small"><span class="tl">● 糖代谢为主</span>　→　<span class="em">● 脂代谢为主</span>　　静息状态下的大致规律，运动者会提前；本案例的 7 天正处在“饥饿中期”末端。</p>
 
+</section>
+<section data-transition="fade" id="explore" class="sand">
+<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+<p class="eyebrow">互动 · 拖动时间轴</p>
+<h2>饥饿进行到哪一步，身体就切换到哪种模式</h2>
+<div class="row grow" style="gap:96px;">
+<div class="col" style="width:820px;">
+<input id="ph-range" class="ix-range" type="range" min="0" max="3" step="1" value="0" aria-label="饥饿阶段">
+<div class="ph-stops">
+<button class="ph-stop" data-i="0">餐后 4–12 h</button><button class="ph-stop" data-i="1">12–48 h</button><button class="ph-stop" data-i="2">2–7 天</button><button class="ph-stop" data-i="3">1 周以上</button>
+</div>
+<p class="kw" id="ph-name" style="font-size:64px;margin-top:48px;">吸收后期</p>
+<div class="ph-facts">
+<p class="label">血糖来源</p><p id="ph-src" class="ph-v"></p>
+<p class="label">脑的燃料</p><p id="ph-brain" class="ph-v"></p>
+<p class="label">激素特点</p><p id="ph-horm" class="ph-v"></p>
+</div>
+</div>
+<div class="col grow" style="gap:30px;padding-top:8px;">
+<p class="label">相对水平（示意）</p>
+<div class="meter"><p>肝糖原储备</p><div class="track"><div class="fill" data-k="0"></div></div></div>
+<div class="meter"><p>糖异生强度</p><div class="track"><div class="fill" data-k="1"></div></div></div>
+<div class="meter"><p>脂肪动员</p><div class="track"><div class="fill f2" data-k="2"></div></div></div>
+<div class="meter"><p>血酮水平</p><div class="track"><div class="fill f2" data-k="3"></div></div></div>
+<div class="meter"><p>肌肉蛋白分解</p><div class="track"><div class="fill f3" data-k="4"></div></div></div>
+<p class="small" style="color:var(--mute);margin-top:8px;">条形只表示各阶段的相对高低趋势，不是实测数值。</p>
+</div>
+</div>
 </section>
 <section data-transition="fade" id="a-sources">
 <div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
@@ -284,11 +369,12 @@ h1{animation:blurIn 1.1s ease-out .2s both;}
 </section>
 <section data-transition="fade" id="b-ketone-roles">
 <div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
-<svg aria-label="六条连线从中心的酮体指向六个作用" viewBox="0 0 1920 1080" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><path d="M688 330 C 768 330, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path d="M688 550 C 768 550, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path d="M688 770 C 768 770, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path d="M1232 330 C 1152 330, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path d="M1232 550 C 1152 550, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path d="M1232 770 C 1152 770, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path></svg>
+<svg aria-label="六条连线从中心的酮体指向六个作用" viewBox="0 0 1920 1080" width="1920" height="1080" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><path data-p="1" d="M688 330 C 768 330, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="2" d="M688 550 C 768 550, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="3" d="M688 770 C 768 770, 720 620, 810 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="4" d="M1232 330 C 1152 330, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="5" d="M1232 550 C 1152 550, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path><path data-p="6" d="M1232 770 C 1152 770, 1200 620, 1110 620" stroke="#B6E3E5" stroke-width="3" fill="none" stroke-dasharray="700" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="700" to="0" dur="1.4s" begin="0s"/></path></svg>
 <p class="eyebrow">问题 b · 酮体扮演什么角色</p>
 <h2>酮体：把脂肪的能量输送进大脑</h2>
+<p class="small" style="position:absolute;left:660px;top:930px;width:600px;text-align:center;color:var(--mute);">点击任一作用，高亮它与酮体的连线</p>
 <div class="hub r1" style="left:810px;top:470px;"><p class="kw" style="font-size:64px;margin:0;">酮体</p><p class="small" style="text-align:center;">乙酰乙酸<br>β-羟丁酸</p></div>
-<div class="r2" style="position:absolute;left:128px;top:300px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">① 水溶性燃料</p><p style="font-size:26px;">不需载体蛋白运输；经 MCT1 透过血脑屏障</p></div><div class="r3" style="position:absolute;left:128px;top:520px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">② 脑的替代能源</p><p style="font-size:26px;">脑不能利用脂肪酸，却能利用酮体；数周后约 2/3 能量来自酮体</p></div><div class="r4" style="position:absolute;left:128px;top:740px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">③ 节约蛋白质</p><p style="font-size:26px;">脑减少利用葡萄糖 → 糖异生减少消耗氨基酸 → 肌肉分解减少</p></div><div class="r2" style="position:absolute;left:1252px;top:300px;width:540px;"><p class="kw" style="font-size:34px;color:var(--teal);">④ 低氧下更节省氧气</p><p style="font-size:26px;">每消耗 1 分子 O₂，产生的 ATP 多于脂肪酸</p></div><div class="r3" style="position:absolute;left:1252px;top:520px;width:540px;"><p class="kw" style="font-size:34px;color:var(--teal);">⑤ 信号分子</p><p style="font-size:26px;">β-羟丁酸抑制 HDAC，经 HCAR2 负反馈抑制脂解，抑制 NLRP3</p></div><div class="r4" style="position:absolute;left:1252px;top:740px;width:540px;"><p class="kw" style="font-size:34px;color:var(--mute);">⑥ 风险：酸性</p><p style="font-size:26px;">高原过度通气削弱缓冲，合并脱水时酸碱紊乱风险增加；血尿酸可升高</p></div>
+<div class="role r2" data-r="1" tabindex="0" role="button" style="position:absolute;left:128px;top:300px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">① 水溶性燃料</p><p style="font-size:26px;">不需载体蛋白运输；经 MCT1 透过血脑屏障</p></div><div class="role r3" data-r="2" tabindex="0" role="button" style="position:absolute;left:128px;top:520px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">② 脑的替代能源</p><p style="font-size:26px;">脑不能利用脂肪酸，却能利用酮体；数周后约 2/3 能量来自酮体</p></div><div class="role r4" data-r="3" tabindex="0" role="button" style="position:absolute;left:128px;top:740px;width:540px;"><p class="kw" style="font-size:34px;color:var(--accent);">③ 节约蛋白质</p><p style="font-size:26px;">脑减少利用葡萄糖 → 糖异生减少消耗氨基酸 → 肌肉分解减少</p></div><div class="role r2" data-r="4" tabindex="0" role="button" style="position:absolute;left:1252px;top:300px;width:540px;"><p class="kw" style="font-size:34px;color:var(--teal);">④ 低氧下更节省氧气</p><p style="font-size:26px;">每消耗 1 分子 O₂，产生的 ATP 多于脂肪酸</p></div><div class="role r3" data-r="5" tabindex="0" role="button" style="position:absolute;left:1252px;top:520px;width:540px;"><p class="kw" style="font-size:34px;color:var(--teal);">⑤ 信号分子</p><p style="font-size:26px;">β-羟丁酸抑制 HDAC，经 HCAR2 负反馈抑制脂解，抑制 NLRP3</p></div><div class="role r4" data-r="6" tabindex="0" role="button" style="position:absolute;left:1252px;top:740px;width:540px;"><p class="kw" style="font-size:34px;color:var(--mute);">⑥ 风险：酸性</p><p style="font-size:26px;">高原过度通气削弱缓冲，合并脱水时酸碱紊乱风险增加；血尿酸可升高</p></div>
 
 </section>
 <section data-transition="push" id="b-sparing" class="dark">
@@ -307,7 +393,8 @@ h1{animation:blurIn 1.1s ease-out .2s both;}
 <div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
 <p class="eyebrow">问题 c · 长期饥饿下的器官改变</p>
 <h2>每个器官都在调整，各有代价</h2>
-<div class="orow" style="border-bottom:3px solid var(--ink);padding-top:0;"><p class="label" style="width:200px;margin:0;">器官</p><p class="label" style="width:860px;margin:0;">结构或功能改变</p><p class="label" style="margin:0;">生存意义 / 代价</p></div><div class="orow r1"><p class="o">骨骼肌</p><p class="c1">FOXO 激活，Atrogin-1、MuRF1 上调，自噬增强；肌纤维（尤其Ⅱ型）萎缩</p><p class="c2">提供糖异生原料；肌力下降，滑坠风险↑</p></div><div class="orow r2"><p class="o">大脑</p><p class="c1">改用葡萄糖＋酮体，MCT1 上调；下丘脑 NPY/AgRP↑</p><p class="c2">保障最高优先级器官；判断力、注意力下降</p></div><div class="orow r3"><p class="o">肝脏</p><p class="c1">糖原耗竭；糖异生、生酮酶上调，PPARα 激活，分泌 FGF21</p><p class="c2">代谢枢纽：把脂肪、蛋白转变为葡萄糖和酮体</p></div><div class="orow r4"><p class="o">脂肪</p><p class="c1">甘油三酯持续动员，脂肪细胞缩小，瘦素↓</p><p class="c2">主要能量储备；瘦素↓触发全身节能</p></div><div class="orow r5"><p class="o">心脏</p><p class="c1">以脂肪酸、酮体为燃料；严重时心肌蛋白也被分解</p><p class="c2">心率下降节省能量；电解质紊乱容易导致心律失常</p></div><div class="orow r6"><p class="o">肾 · 其他</p><p class="c1">肾糖异生、泌氨↑；肠黏膜萎缩；免疫力↓；T3↓</p><p class="c2">补充血糖并排出酸性物质；但易感染、易失温</p></div>
+<p class="small ix-tip">点击任一器官，展开详细说明</p>
+<div class="orow" style="border-bottom:3px solid var(--ink);padding-top:0;"><p class="label" style="width:200px;margin:0;">器官</p><p class="label" style="width:860px;margin:0;">结构或功能改变</p><p class="label" style="margin:0;">生存意义 / 代价</p></div><div class="orow ix-row r1" tabindex="0" role="button" aria-expanded="false"><p class="o">骨骼肌<span class="chev">＋</span></p><p class="c1">FOXO 激活，Atrogin-1、MuRF1 上调，自噬增强；肌纤维（尤其Ⅱ型）萎缩</p><p class="c2">提供糖异生原料；肌力下降，滑坠风险↑</p></div><div class="odet"><p>肌肉是全身最大的蛋白质储库：饥饿早期为肝、肾糖异生提供丙氨酸和谷氨酰胺，后期分解减慢以保存运动和呼吸功能；低氧本身也会加速肌肉萎缩。</p></div><div class="orow ix-row r2" tabindex="0" role="button" aria-expanded="false"><p class="o">大脑<span class="chev">＋</span></p><p class="c1">改用葡萄糖＋酮体，MCT1 上调；下丘脑 NPY/AgRP↑</p><p class="c2">保障最高优先级器官；判断力、注意力下降</p></div><div class="odet"><p>脑不能直接利用脂肪酸；随饥饿延长，酮体所占比例升高，数周后约 2/3 能量来自酮体，每日葡萄糖消耗由约 120 g 降至约 40 g。</p></div><div class="orow ix-row r3" tabindex="0" role="button" aria-expanded="false"><p class="o">肝脏<span class="chev">＋</span></p><p class="c1">糖原耗竭；糖异生、生酮酶上调，PPARα 激活，分泌 FGF21</p><p class="c2">代谢枢纽：把脂肪、蛋白转变为葡萄糖和酮体</p></div><div class="odet"><p>PEPCK、葡萄糖-6-磷酸酶、CPT-1、HMG-CoA 合酶表达上调；早期尿素合成增加以处理氨，后期随蛋白分解减少而下降。</p></div><div class="orow ix-row r4" tabindex="0" role="button" aria-expanded="false"><p class="o">脂肪<span class="chev">＋</span></p><p class="c1">甘油三酯持续动员，脂肪细胞缩小，瘦素↓</p><p class="c2">主要能量储备；瘦素↓触发全身节能</p></div><div class="odet"><p>70 kg 成人约有 15 kg 脂肪，储能超过 13 万 kcal；瘦素下降触发甲状腺轴、生殖轴受抑和食欲增强等节能、觅食反应。</p></div><div class="orow ix-row r5" tabindex="0" role="button" aria-expanded="false"><p class="o">心脏<span class="chev">＋</span></p><p class="c1">以脂肪酸、酮体为燃料；严重时心肌蛋白也被分解</p><p class="c2">心率下降节省能量；电解质紊乱容易导致心律失常</p></div><div class="odet"><p>长期严重饥饿时心肌蛋白也会分解，出现心动过缓、低血压；合并钾、镁、磷紊乱时，心律失常风险增加。</p></div><div class="orow ix-row r6" tabindex="0" role="button" aria-expanded="false"><p class="o">肾 · 其他<span class="chev">＋</span></p><p class="c1">肾糖异生、泌氨↑；肠黏膜萎缩；免疫力↓；T3↓</p><p class="c2">补充血糖并排出酸性物质；但易感染、易失温</p></div><div class="odet"><p>肾皮质利用谷氨酰胺进行糖异生，并以 NH₄⁺ 形式排酸；肠黏膜萎缩影响复食后吸收；淋巴细胞减少，容易感染；T3 下降使体温调节减弱。</p></div>
 
 </section>
 <section data-transition="push" id="c-meaning" class="sand">
@@ -353,12 +440,29 @@ h1{animation:blurIn 1.1s ease-out .2s both;}
 <p class="rule-l r4">供讨论：如果登山者是 1 型糖尿病患者（缺乏胰岛素），同样的饥饿会带来什么不同的后果？</p>
 
 </section>
+<section data-transition="fade" id="quiz" class="sand">
+<div class="orb soft" style="left:1320px;top:0px;width:600px;height:600px;"></div>
+<p class="eyebrow">课堂小测 · <span id="qz-n">1</span> / 5</p>
+<h2 id="qz-q">题目</h2>
+<div class="qz-opts" id="qz-opts"></div>
+<p id="qz-exp" class="qz-exp"></p>
+<div class="grow"></div>
+<div class="row" style="align-items:center;gap:32px;">
+<button class="qz-btn" id="qz-next" disabled>下一题 →</button>
+<p class="small" id="qz-score" style="color:var(--mute);">得分 0</p>
+</div>
+</section>
 </div>
 <div id="bar"></div>
-<div id="hint">← → 翻页 · F 全屏</div>
+<div id="nav"><button id="pv" aria-label="上一页">‹</button><span id="cnt"></span><button id="nx" aria-label="下一页">›</button><button id="ovb" aria-label="目录">☰</button></div>
+<div id="hint">← → 翻页 · O 目录 · F 全屏</div>
+<div id="ov" role="dialog" aria-label="目录"><h3>目录（点击跳转，Esc 关闭）</h3><ol></ol></div>
 <script>
+var TITLES=["案例二 长时间饥饿状态下的代谢适应", "一次能量“入不敷出”的高原徒步", "饥饿时，机体按四个优先原则调度能量", "饥饿不同阶段：燃料来源一路变化", "饥饿进行到哪一步，身体就切换到哪种模式", "血糖依靠两条途径接力维持", "糖酵解不能升高血糖", "核心信号：胰高血糖素/胰岛素比值升高", "肝糖原耗尽后，必须更换“主燃料”", "肝内生酮：激素信号一路放行", "酮体：把脂肪的能量输送进大脑", "从“分解蛋白应急”转为“燃烧脂肪持久战”", "每个器官都在调整，各有代价", "整体策略：保障脑供能、动用脂肪、节约蛋白、降低能耗", "对这位登山者的实际启示", "三个问题，一条主线", "课堂小测"];
+
 (function(){
-var stage=document.getElementById('stage'),S=[].slice.call(stage.children),bar=document.getElementById('bar'),i=0;
+var stage=document.getElementById('stage'),S=[].slice.call(stage.children),bar=document.getElementById('bar'),cnt=document.getElementById('cnt'),i=0;
+var ids=S.map(function(s){return s.id;});
 function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
 function show(n,dir){
   n=Math.max(0,Math.min(S.length-1,n));
@@ -367,23 +471,95 @@ function show(n,dir){
   S.forEach(function(s){s.classList.remove('on','in-fade','in-push','in-pushback');});
   var cur=S[n];void cur.offsetWidth;
   cur.classList.add('on', t==='push'?(dir<0?'in-pushback':'in-push'):'in-fade');
-  i=n;bar.style.width=((n+1)/S.length*100)+'%';
+  i=n;bar.style.width=((n+1)/S.length*100)+'%';cnt.textContent=(n+1)+' / '+S.length;
   history.replaceState(null,'','#'+(n+1));
+  [].forEach.call(document.querySelectorAll('#ov li'),function(li,k){li.classList.toggle('cur',k===n);});
 }
 function go(d){if(i+d>=0&&i+d<S.length)show(i+d,d);}
+function goId(id){var n=ids.indexOf(id);if(n>=0)show(n,n>i?1:-1);}
+var INTER='button,input,a,label,.ix-row,.role,.qz-opt,#nav,#ov';
 addEventListener('resize',fit);
 addEventListener('keydown',function(e){
-  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();go(1);}
-  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();go(-1);}
+  if(e.target.tagName==='INPUT')return;
+  if(document.getElementById('ov').classList.contains('on')){if(e.key==='Escape'||e.key==='o'||e.key==='O')toggleOv();return;}
+  if((e.key===' '||e.key==='Enter')&&e.target.closest&&e.target.closest('[role=button],button'))return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>=0){e.preventDefault();go(1);}
+  else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(-1);}
   else if(e.key==='Home')show(0,-1);else if(e.key==='End')show(S.length-1,1);
   else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  else if(e.key==='o'||e.key==='O')toggleOv();
 });
-addEventListener('click',function(e){go(e.clientX>innerWidth/3?1:-1);});
-var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+addEventListener('click',function(e){if(e.target.closest(INTER))return;go(e.clientX>innerWidth/3?1:-1);});
+var x0=null;addEventListener('touchstart',function(e){x0=e.target.closest(INTER)?null:e.touches[0].clientX;},{passive:true});
 addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null;});
 addEventListener('hashchange',function(){var m=parseInt(location.hash.slice(1),10);if(m>0&&m-1!==i)show(m-1,m-1>i?1:-1);});
+document.getElementById('pv').onclick=function(){go(-1);};
+document.getElementById('nx').onclick=function(){go(1);};
+document.getElementById('ovb').onclick=toggleOv;
+function toggleOv(){document.getElementById('ov').classList.toggle('on');}
+var ol=document.querySelector('#ov ol');
+TITLES.forEach(function(t,k){var li=document.createElement('li');var a=document.createElement('a');a.href='#';a.textContent=t;a.onclick=function(ev){ev.preventDefault();toggleOv();show(k,k>i?1:-1);};li.appendChild(a);ol.appendChild(li);});
+document.getElementById('ov').addEventListener('click',function(e){if(e.target.id==='ov')toggleOv();});
+
+/* jump links */
+[].forEach.call(document.querySelectorAll('a.jump'),function(a){a.onclick=function(e){e.preventDefault();goId(a.getAttribute('data-go'));};});
+
+/* explore slider */
+var PH=[
+ {n:'吸收后期 · 餐后 4–12 h',src:'肝糖原分解为主，糖异生开始',br:'葡萄糖',h:'胰岛素↓，胰高血糖素↑',v:[85,25,20,5,20]},
+ {n:'饥饿早期 · 12–48 h',src:'肝糖原耗竭，糖异生成为主体',br:'葡萄糖',h:'胰高血糖素/胰岛素↑，皮质醇↑',v:[15,85,55,25,75]},
+ {n:'饥饿中期 · 2–7 天',src:'肝糖异生为主，肾糖异生增加',br:'葡萄糖＋酮体（酮体比例上升）',h:'酮体明显升高，生长激素↑，T3↓',v:[5,80,80,65,55]},
+ {n:'长期饥饿 · 1 周以上',src:'肝、肾糖异生，氨基酸比例↓',br:'酮体为主（约 2/3）',h:'瘦素↓，基础代谢率↓',v:[5,60,90,90,25]}];
+var rg=document.getElementById('ph-range');
+function ph(k){var p=PH[k];rg.value=k;
+  var nm=document.getElementById('ph-name');nm.textContent=p.n;nm.classList.remove('flash');void nm.offsetWidth;nm.classList.add('flash');
+  document.getElementById('ph-src').textContent=p.src;document.getElementById('ph-brain').textContent=p.br;document.getElementById('ph-horm').textContent=p.h;
+  [].forEach.call(document.querySelectorAll('.fill'),function(f){f.style.width=p.v[+f.getAttribute('data-k')]+'%';});
+  [].forEach.call(document.querySelectorAll('.ph-stop'),function(b){b.classList.toggle('on',+b.getAttribute('data-i')===k);});}
+rg.addEventListener('input',function(){ph(+rg.value);});
+[].forEach.call(document.querySelectorAll('.ph-stop'),function(b){b.onclick=function(){ph(+b.getAttribute('data-i'));};});
+ph(0);
+
+/* organ accordion */
+[].forEach.call(document.querySelectorAll('.ix-row'),function(r){
+  function tog(){var det=r.nextElementSibling,open=!r.classList.contains('open');
+    [].forEach.call(document.querySelectorAll('.ix-row'),function(o){o.classList.remove('open');o.setAttribute('aria-expanded','false');o.nextElementSibling.classList.remove('open');});
+    if(open){r.classList.add('open');r.setAttribute('aria-expanded','true');det.classList.add('open');}}
+  r.onclick=tog;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}};});
+
+/* ketone roles */
+var kr=document.getElementById('b-ketone-roles');
+[].forEach.call(kr.querySelectorAll('.role'),function(r){
+  function sel(){var on=!r.classList.contains('on');
+    [].forEach.call(kr.querySelectorAll('.role,path'),function(x){x.classList.remove('on');});
+    kr.classList.toggle('focus',on);
+    if(on){r.classList.add('on');var p=kr.querySelector('path[data-p="'+r.getAttribute('data-r')+'"]');if(p)p.classList.add('on');}}
+  r.onclick=sel;r.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sel();}};});
+
+/* quiz */
+var Q=[
+ {q:'饥饿最初十余小时，血糖主要来自哪里？',o:['肌糖原分解','肝糖原分解','脂肪酸转化为葡萄糖','糖酵解'],a:1,e:'肝脏有葡萄糖-6-磷酸酶，能把糖原分解出的葡萄糖释放入血；肌肉缺乏这种酶，脂肪酸不能净生成葡萄糖，糖酵解则是消耗葡萄糖的途径。'},
+ {q:'下列哪种物质不能作为原料净生成葡萄糖？',o:['乳酸','丙氨酸','甘油','偶数碳脂肪酸'],a:3,e:'丙酮酸脱氢酶反应不可逆，乙酰CoA 无法转变回丙酮酸，所以偶数碳脂肪酸不能净生成葡萄糖；脂肪中只有甘油能够生糖。'},
+ {q:'肝脏为什么不能利用自己生成的酮体？',o:['缺乏 HMG-CoA 合酶','缺乏琥珀酰CoA转硫酶（SCOT）','缺乏 CPT-1','酮体无法进入肝细胞'],a:1,e:'利用酮体的关键酶 SCOT 在肝脏中缺乏，所以“肝内生成，肝外利用”；HMG-CoA 合酶恰恰是肝脏生成酮体的限速酶。'},
+ {q:'长期饥饿时，酮体最重要的生存意义是？',o:['升高血糖','为脑供能，从而节约蛋白质','促进脂肪合成','刺激大量胰岛素分泌'],a:1,e:'酮体替代葡萄糖为脑供能，糖异生需要的氨基酸随之减少，每日蛋白分解可从约 75 g 降到约 20 g。'},
+ {q:'这位登山者下山后恢复进食，最应该注意什么？',o:['立即大量摄入高糖食物','先少后多，进食前补充维生素 B₁，监测电解质','只补充脂肪','不需要特别注意'],a:1,e:'连续约 5 天以上几乎不进食属于再喂养综合征高危人群：胰岛素骤升会使磷、钾、镁转入细胞，糖代谢骤增会消耗维生素 B₁。'}];
+var qi=0,score=0,qN=document.getElementById('qz-n'),qQ=document.getElementById('qz-q'),qO=document.getElementById('qz-opts'),qE=document.getElementById('qz-exp'),qB=document.getElementById('qz-next'),qS=document.getElementById('qz-score');
+function qRender(){
+  if(qi>=Q.length){qN.textContent='5';qQ.textContent='测验完成：答对 '+score+' / '+Q.length+' 题';qO.innerHTML='';
+    qE.textContent=score===Q.length?'全部答对！饥饿代谢的主线已经掌握。':'可以翻回前面对应的页面复习，再试一次。';
+    qB.textContent='再测一次 ↺';qB.disabled=false;return;}
+  var c=Q[qi];qN.textContent=qi+1;qQ.textContent=c.q;qE.textContent='';qB.disabled=true;qB.textContent=qi===Q.length-1?'查看结果 →':'下一题 →';
+  qO.innerHTML='';c.o.forEach(function(t,k){var b=document.createElement('button');b.className='qz-opt';b.textContent='ABCD'[k]+'　'+t;
+    b.onclick=function(){[].forEach.call(qO.children,function(x,j){x.disabled=true;if(j===c.a)x.classList.add('right');});
+      if(k===c.a){score++;qE.innerHTML='<b>回答正确。</b>'+c.e;}else{b.classList.add('wrong');qE.innerHTML='<b>不对哦。</b>'+c.e;}
+      qS.textContent='得分 '+score;qB.disabled=false;};qO.appendChild(b);});
+}
+qB.onclick=function(){if(qi>=Q.length){qi=0;score=0;qS.textContent='得分 0';}else qi++;qRender();};
+qRender();
+
 fit();var h=parseInt(location.hash.slice(1),10);show(h>0?h-1:0,1);
 })();
+
 </script>
 </body>
 </html>
